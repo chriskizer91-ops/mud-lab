@@ -79,7 +79,10 @@ function mlrSub(dt){const t=GAME.car;MLR.live=false;if(!t||GAME.state!=='drive'|
   for(const o of MLR.fleet){const dx=o.p[0]-t.p[0],dz=o.p[2]-t.p[2],near=dx*dx+dz*dz<72,strap=!!MLR.strap&&o===MLR.other;
     if(!(strap||near||o.mlMove>0))continue;
     /* (towed: out of gear, rolling free, the wheels straight; standing: on its brakes) */
-    if(strap){const pt=o.pt;if(pt.st!=='off')pt.st='off';if(pt.gear!==0){pt.gear=0;pt.clutch='open';}}
+    /* (The Mountain: the electric sedan has one gear and no neutral: the engine's electric drive works its ratio out
+       from gear 1 always, and gear 0 gave it no number at all. Switched off, its motors give and take nothing, so it
+       rolls on tow as it is) */
+    if(strap){const pt=o.pt;if(pt.st!=='off')pt.st='off';if(pt.gear!==0&&!pt.e.ev){pt.gear=0;pt.clutch='open';}}
     o.step(dt,strap?MLR_TOW:MLR_HOLD);
     if(near){MLR_PAIR[0]=t;MLR_PAIR[1]=o;carContacts(MLR_PAIR);}
     if(strap)mlrStrapSub(dt,t,o);
@@ -87,14 +90,26 @@ function mlrSub(dt){const t=GAME.car;MLR.live=false;if(!t||GAME.state!=='drive'|
 /* (for the soil: the other SUV, when it was on the physics this frame: src/ml-soil.js mlStep) */
 const mlrLive=()=>MLR.live&&MLR.other&&!MLR.off?MLR.other:null;
 /* ---------- the other SUV ---------- */
+/* (The Mountain: made with its own Plus (src/ml-suv.js: the engine keeps Plus by car type, this map by vehicle). And
+   only the engine's coarse copy of its model is made for it: a parked vehicle is drawn from its baked play model or
+   from that coarse copy, never from the engine's full model, which would be 50,000 triangles more a vehicle to build
+   and to keep) */
 function mlrMake(kind,pose){const i=mlSuvIdx(kind);if(i<0)return null;let o=null;
-  try{o=makeCar(i,RANCH.world,simOpts(),plusK(BUILDS[i].car),plusG(BUILDS[i].car));o.setAssists(APP.level);devFit(o);truck(i);if(!RECENT.includes(BUILDS[i].id))RECENT.push(BUILDS[i].id);}
+  try{const p=!!MLSV.plus[kind];o=makeCar(i,RANCH.world,simOpts(),p?PLUS.k:0,p?PLUS.g:1);o.setAssists(APP.level);devFit(o);truckFar(i);if(!RECENT.includes(BUILDS[i].id))RECENT.push(BUILDS[i].id);}
   catch(e){console.warn('the other SUV',e);return null;}
   mlvStand(o,pose);o.mlDirt=BUILDS[i].dirt||0;return o;}
-/* the first time you drive: the ones you didn't pick, at the camp ahead of you and to the right, where you can see them */
-function mlrFirst(t){MLR.made=true;MLR.fleet=[];const me=mlSuvKind(t),y=HOME[2],f=[Math.cos(y),-Math.sin(y)],r=[Math.sin(y),Math.cos(y)];let n=0;
-  for(const k of ML_KINDS){if(k===me)continue;n++;const a=1+n*8.5,b=7+n*3.6,o=mlrMake(k,{x:HOME[0]+r[0]*a+f[0]*b,z:HOME[1]+r[1]*a+f[1]*b,yaw:y+.55});if(o)MLR.fleet.push(o);}
-  MLR.other=MLR.fleet[0]||null;}
+/* (The Mountain) THE PADDOCK'S ROW. Every vehicle has its own place on the pad, in the fleet table's order: one row
+   along the pad's south side, 8 m in from its edge, the first place 10 m ahead of where you start and 12 m to your
+   right, 4.8 m apart (closer if the pad is ever too short for them all), noses in at an angle toward the middle of
+   the pad and the way you come from. Your own vehicle's place stands empty. Clear of the start (the pad's middle
+   line) and of the Dirt Loop, which passes north of the pad: the row is on the far side from it */
+function mlrSlot(n){const P=WG.mlPits,A=WG.mlA,sp=Math.min(4.8,(2*P.a-24)/Math.max(1,ML_KINDS.length));
+  return {x:A.x+P.u-30+n*sp,z:A.z+P.v+P.b-8,yaw:Math.PI/2+.5};}
+/* the first time you drive: the ones you didn't pick, each in its place in the row. One is made each frame (nine at
+   once was a long first frame) */
+function mlrFirst(t){if(!MLR.todo){MLR.fleet=[];MLR.todo=ML_KINDS.filter(k=>k!==mlSuvKind(t));}
+  const k=MLR.todo.shift();if(k){const o=mlrMake(k,mlrSlot(ML_KINDS.indexOf(k)));if(o)MLR.fleet.push(o);}
+  if(!MLR.todo.length){MLR.made=true;MLR.todo=null;}if(!MLR.other)MLR.other=MLR.fleet[0]||null;}
 /* (which of the fleet the lines and the buttons are about) */
 function mlrPick(t){if(MLR.strap&&MLR.other&&MLR.fleet.includes(MLR.other))return MLR.other;if(MLR.pin&&(!MLR.fleet.includes(MLR.pin)||!MLM.rescue&&Math.hypot(MLR.pin.p[0]-t.p[0],MLR.pin.p[2]-t.p[2])>90))MLR.pin=null;if(MLR.pin)return MLR.other=MLR.pin;
   let b=null,bd=1e18;for(const o of MLR.fleet){const d=(o.p[0]-t.p[0])**2+(o.p[2]-t.p[2])**2;if(d<bd){bd=d;b=o;}}return MLR.other=b;}
@@ -278,7 +293,7 @@ function mlrTitle(root){const row=root.querySelector('#mlPick');if(!row)return;
   row.insertAdjacentHTML('beforeend','<span class="gap"></span><button type="button" data-m="free">Free play</button><button type="button" data-m="real">Real</button>');
   const note=document.createElement('div');note.id='mlPlayNote';row.parentNode.insertBefore(note,row.nextSibling);
   const paint=()=>{for(const x of row.children)if(x.dataset.m)x.classList.toggle('on',x.dataset.m===MLR.mode);
-    note.textContent=(MLR.mode==='real'?'Real: no jumps. Bogged means rock it out, winch to a tree, fetch one of the others and strap it out, or a tow home.':'Free play: jump anywhere on the map. Bogged, RESET sets you on firm ground. The winch and the strap are there too.')+' Tap an SUV again for bigger tyres.';};
+    note.textContent=(MLR.mode==='real'?'Real: no jumps. Bogged means rock it out, winch to a tree, fetch one of the others and strap it out, or a tow home.':'Free play: jump anywhere on the map. Bogged, RESET sets you on firm ground. The winch and the strap are there too.');};
   row.addEventListener('click',e=>{const m=e.target&&e.target.dataset&&e.target.dataset.m;if(m){MLR.mode=m;try{localStorage.setItem('mountaindrift:play',m);}catch(_){}}paint();});paint();
   const st=document.createElement('style');st.textContent='#mlPick .gap{display:inline-block;width:14px}#mlPlayNote{font:12px system-ui,sans-serif;opacity:.85;margin:-6px auto 12px;max-width:520px;min-height:30px;text-shadow:0 1px 6px rgba(0,0,0,.6)}';document.head.appendChild(st);}
 /* ---------- drawn: the other SUV where it stands (its coarse copy past 45 m), its shadow near you, the lines ---------- */
@@ -332,8 +347,16 @@ const MLR_VD=mlvDraw;
 mlvDraw=function(eye){MLF.on=false;if(MLR.off)return MLR_VD(eye);let n=0;const P=mlvParked(),o=MLR.other;
   if(P&&mlrSeen(P.p,P.rt?10:5)){const far=mlfFar(P,eye[0],eye[2]);MLF.on=far;n=MLR_VD(eye);MLF.on=false;if(far&&n>MLF.full-MLF.far)n-=MLF.full-MLF.far;}
   if(GAME.state!=='drive')return n;
-  for(const q of MLR.fleet)if(mlrSeen(q.p,5)){const d=Math.hypot(q.p[0]-eye[0],q.p[2]-eye[2]);if(d<450)n+=drawWorldCar(q,null,q.mlDirt||0,d>30,false)||0;}
+  /* (The Mountain: within 30 m a parked vehicle asks for its baked play model, in the picture or not, so that looking
+     away doesn't lose it; it is drawn from it once it is there and while it is one of those kept (src/ml-truck.js
+     mltWant), and as the engine's coarse copy otherwise, as past 30 m) */
+  for(const q of MLR.fleet){const d=Math.hypot(q.p[0]-eye[0],q.p[2]-eye[2]),play=d<=30&&(ML_PLAY(q)?mltWant(q,d):true);
+    if(d<450&&mlrSeen(q.p,5))n+=drawWorldCar(q,null,q.mlDirt||0,!play,false)||0;}
   return n+mlrLines()+mlbDraw(eye)+mlhcDraw(eye);};
 const mlrShadow=()=>{MLF.on=false;const o=MLR.other,t=GAME.car;return o&&t&&!MLR.off&&GAME.state==='drive'&&Math.hypot(o.p[0]-t.p[0],o.p[2]-t.p[2])<60?o:null;};
+/* (The Mountain) every parked vehicle within 60 m of you throws a shadow: only the nearest did, and the rest of the
+   Paddock's row stood on lit ground. Their coarse copies go into the shadow maps (src/build.py's fleet block) */
+const mlrShadows=()=>{MLF.on=false;const L=MLR.shL||(MLR.shL=[]),t=GAME.car;L.length=0;if(!t||MLR.off||GAME.state!=='drive')return L;
+  for(const o of MLR.fleet)if(Math.hypot(o.p[0]-t.p[0],o.p[2]-t.p[2])<60)L.push(o);return L;};
 /* (for the tests: no other SUV, nothing hooked) */
-window.__mlr={reset:()=>resetCar(),mlrOf,mlrPick,MLR,MLF,mlrSeat,mlrBring,mlrHome,mlrHookUp,mlrUnhook,mlrTree,mlrShore,mlrTrees,mlrReach,mlrMake,mlrFirm,mlrAirSet,mlrAirNext,ML_AIRS,testClear(){MLR.other=null;MLR.fleet=[];MLR.pin=null;MLR.made=true;MLR.winch=null;MLR.strap=null;MLR.pull=null;MLR.stuck=false;MLR.stuckT=0;MLR.rescue=-1;}};
+window.__mlr={reset:()=>resetCar(),mlrOf,mlrPick,MLR,MLF,mlrSeat,mlrBring,mlrHome,mlrHookUp,mlrUnhook,mlrTree,mlrShore,mlrTrees,mlrReach,mlrMake,mlrFirm,mlrAirSet,mlrAirNext,ML_AIRS,mlrSlot,testClear(){MLR.other=null;MLR.fleet=[];MLR.pin=null;MLR.made=true;MLR.todo=null;MLR.winch=null;MLR.strap=null;MLR.pull=null;MLR.stuck=false;MLR.stuckT=0;MLR.rescue=-1;}};

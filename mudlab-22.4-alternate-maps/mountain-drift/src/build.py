@@ -401,6 +401,44 @@ i = s.index("<script>\n(()=>{\n'use strict';")
 # paint in the model's data, so the original is neither carried nor decoded; one paint, no paint switching)
 import re as _re
 s = s[:i] + '<script>' + rd('base/truck-rock-mud-50k.js') + '\n' + rd('base/suv-stock-baked.js') + '\n' + rd('base/hatch-groupb-baked.js') + '\n</script>\n' + s[i:]
+# ====================================================================================================================
+# >>> THE MOUNTAIN'S FLEET BLOCK: NINE VEHICLES, DRIFT MODE, PLUS (src/ml-truck.js, src/ml-suv.js, src/ml-recover.js)
+# Everything this build needs for them is in this one block, after all the rest, so it can be lifted out or merged
+# whole. Its swaps are made on the page AS THE LINES ABOVE HAVE LEFT IT (some of them on text an earlier swap put in),
+# and none of them is in the engine's physics: the vehicles' models, how a parked one is drawn, the name and one lamp
+# on the HUD. Drift mode and Plus are set at run time by src/ml-suv.js (mlDriftSet, mlPlusSet), with no swap at all.
+# --------------------------------------------------------------------------------------------------------------------
+# 1. THE BAKED PLAY MODELS of the six more vehicles (the alternate maps' ../base, each packed by ../tools/hatch_pack.py
+#    the way the Group B's was), in a script of their own before the game's. The Rock & Mud's, the stock SUV's and the
+#    Group B's are in the line above, as on Rimrock Run. ANOTHER VEHICLE: its file in this list, and its row in
+#    ML_FLEET (src/ml-truck.js), which names the global the file sets. Each is 3.3 to 4.2 MB of the page.
+FLEET_BAKES = ['hatch-baked.js', 'coupe-baked.js', 'coupe-gt-baked.js', 'ev-baked.js', 'wedge-baked.js', 'wedge-nightrunner-baked.js']
+_fi = s.index("<script>\n(()=>{\n'use strict';")
+s = s[:_fi] + '<script>' + '\n'.join(rd('base/' + f) for f in FLEET_BAKES) + '\n</script>\n' + s[_fi:]
+# (every global the fleet table names is in the page, and every baked file in the page is named by the table)
+_fleet_src = rd('src/ml-truck.js'); _named = set(re.findall(r"bake:'(\w+)'", _fleet_src)); _set = set(re.findall(r'window\.(\w+)=\{"pieces"', s))
+assert _named == _set, f'the fleet table names {sorted(_named)}, the page carries {sorted(_set)}'
+# 2. A PARKED VEHICLE DRAWN FROM ITS PLAY MODEL IS BUILT ON THE ENGINE'S COARSE COPY OF IT, NOT ITS FULL MODEL. The engine
+#    makes its full model of a car (about 50,000 triangles) before the play model takes its place; with eight parked,
+#    that was eight full models built and kept only for their measurements. The coarse copy has the same measurements
+#    (it is the same design, its stations three times as far apart) and is made anyway, for the shadows and for far
+#    off. The one you drive is as it was: the engine makes its full model when you get in.
+swap("let Mb=M0,T=far?truckFar(i):truck(i);const MLP2=!far&&ML_PLAY(t);if(MLP2)T=mltT(T,t);",
+     "const MLP2=!far&&ML_PLAY(t);let Mb=M0,T=far||MLP2&&t!==GAME.car?truckFar(i):truck(i);if(MLP2)T=mltT(T,t);")
+# 3. THE ENGINE LETS GO OF THE MESHES OF BUILDS NOT DRIVEN LATELY: the last 6 here (3 in the engine). Nine vehicles stand in
+#    the world at once (twelve to come), and each tune and tyre size is a build too: the last 24 (src/ml-suv.js keeps
+#    the parked ones at the front of the list).
+swap("RECENT.unshift(b.id);RECENT.length=Math.min(RECENT.length,6);", "RECENT.unshift(b.id);RECENT.length=Math.min(RECENT.length,24);")
+# 4. THE HUD: a + after the name of a vehicle with Plus (the engine's own mark: the Rock & Mud already gets it from the
+#    engine's label); and one more lamp in the row of TC, ABS, ESC while drift mode is on: DRIFT, lit while the helper
+#    is holding a slide (so he can see when it has taken hold and when it has let go). Off, there is no lamp.
+swap("ML_SUV_LABEL[mlSuvKind(GAME.car)]:carName({car:APP.car})", "ML_SUV_LABEL[mlSuvKind(GAME.car)]+(mlPlusHas(GAME.car)?'+':''):carName({car:APP.car})")
+swap("if(mlIsStock(t))C.push([mlMode(t),t.low,PAL.amber]);", "if(MLSV.drift&&t.drift)C.push(['DRIFT',t.drift.on,PAL.cyan]);if(mlIsStock(t))C.push([mlMode(t),t.low,PAL.amber]);")
+# 5. EVERY PARKED VEHICLE NEAR YOU THROWS A SHADOW (src/ml-recover.js mlrShadows: those within 60 m), not only the nearest
+#    one: the Paddock's row is eight side by side.
+swap("{const o9=mlrShadow();if(o9)one(o9,true);}", "{for(const o9 of mlrShadows())one(o9,true);}")
+# <<< THE MOUNTAIN'S FLEET BLOCK ends
+# ====================================================================================================================
 os.makedirs(os.path.join(HERE, 'builds'), exist_ok=True); out = os.path.join(HERE, 'builds', NAME + '.html')
 open(out, 'w', encoding='utf-8').write(re.sub(r"const ML_BUILD='[^']*';", "const ML_BUILD='%s';" % NAME, s, count=1))
 print('written', out, len(s))

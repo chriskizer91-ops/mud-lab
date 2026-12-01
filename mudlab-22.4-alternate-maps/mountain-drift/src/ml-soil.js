@@ -757,7 +757,9 @@ function mlStreak(p,o){const B=R.camBasis;if(!B)return;const r=B.r,u=B.up,vr=p.v
    Build 19 had it, so it now chokes in water over its hood: README, Mud Lab 20, has where that is */
 /* (the alternate maps' two more: the Group B hatch breathes from under its hood's front edge, .78 m up; the old tractor
    from its air cleaner's stack beside the hood, 1.45 m up. No measured centre of gravity: the vehicle's own) */
-const ML_INTAKE={stock:[1.9,1.05,.5,.74],crawler:[.25,2.05,1,.982],hatchB:[1.5,.78,.3,null],tractor:[.6,1.45,.25,null]},ML_CHOKE=3;
+/* (The Mountain: nine vehicles. Each one's row of the fleet table, src/ml-truck.js ML_FLEET, says where it breathes
+   (its intake column: the two SUVs' and the Group B's numbers as they were here); this is that column by vehicle) */
+const ML_INTAKE=Object.fromEntries(ML_FLEET.map(v=>[v.id,v.intake])),ML_CHOKE=3;
 /* (how far under the water a point of the body is, m; negative: clear of it. q: ahead, up from the ground, to the side,
    and the centre of gravity's height it was measured with) */
 function mlUnder(t,q,wl){const M=t.M;return wl+MLS.h0-(t.p[1]+M[3]*q[0]+M[4]*(q[1]-(q[3]===null?(t.c.hcg||.6):q[3]))+M[5]*q[2]);}

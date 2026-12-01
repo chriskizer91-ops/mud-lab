@@ -10,9 +10,12 @@
    ('mountaindrift:keys'); RESET ALL KEYS puts back the keys below. The legend in the pause menu follows the table.
    --------------------------------------------------------------------------------------------------------------------- */
 KEYS.grip=['Semicolon'];KEYS.hook=['KeyU'];KEYS.swap=['Enter','NumpadEnter'];KEYS.rake=['Backspace'];
+/* (The Mountain) a fifth: DRIFT MODE on and off, the apostrophe (beside the grip's semicolon). The handbrake is the
+   engine's own key (Space); on a gamepad it is the bottom face button (A), on the phone the E-BRAKE button */
+KEYS.drift=['Quote'];
 const MLKB={
   /* (the rows of the list, in its order: the engine's or Mud Lab's name for it, what it says) */
-  rows:[['thr','GAS'],['brk','BRAKE, REVERSE'],['left','STEER LEFT'],['right','STEER RIGHT'],['hb','HANDBRAKE'],['up','GEAR UP'],['down','GEAR DOWN'],
+  rows:[['thr','GAS'],['brk','BRAKE, REVERSE'],['left','STEER LEFT'],['right','STEER RIGHT'],['hb','HANDBRAKE (WITH STEERING: DRIFT)'],['drift','DRIFT MODE ON, OFF'],['up','GEAR UP'],['down','GEAR DOWN'],
     ['low','LOW RANGE'],['lockers','LOCKERS'],['od','OVERDRIVE'],['rear','LOOK BEHIND (HELD)'],['cam','CAMERA'],['map','MAP'],['grip','GRIP (GAME / SOIL)'],
     ['hook','HOOK UP, UNHOOK'],['swap','GET IN, GET OUT'],['reset','RESET'],['lights','HEADLIGHTS'],['horn','HORN'],['ign','ENGINE ON, OFF'],['cruise','CRUISE'],
     ['stats','NUMBERS ON SCREEN'],['pitch','ENGINE PITCH'],['rake','CLEAR ALL RUTS'],['menu','PAUSE']],
@@ -47,5 +50,6 @@ addEventListener('keydown',e=>{if(e.isTrusted!==false)MLKB.seen=true;if(!MLKB.ca
 /* the legend in the pause menu, from the table */
 function mlkLegend(){const p=document.querySelector('p.keys');if(!p)return;const kb=k=>(KEYS[k]||[]).map(c=>'<kbd>'+mlkKey(c).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</kbd>').join(' ')||'<kbd>none</kbd>';
   p.innerHTML=MLKB.rows.map(r=>kb(r[0])+' '+r[1].toLowerCase()).join(' · ')+' · <kbd>1</kbd>–<kbd>9</kbd> part gas<br>To change a key: open the map, MENU, KEYS.';}
+addEventListener('keydown',e=>{if(mlkIs('drift',e)&&!e.repeat&&GAME.state==='drive'&&!MLKB.cap&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))mlmDrift();});
 mlkLoad();mlkLegend();
 window.__mlk={MLKB,mlkSet,mlkReset,mlkKeys,KEYS};

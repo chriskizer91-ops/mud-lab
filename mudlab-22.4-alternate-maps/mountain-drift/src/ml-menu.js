@@ -13,8 +13,11 @@
    A TRAIL picked here is a timed run: the arrow leads you down it bend by bend (it points at the trail 130 ft ahead),
    the clock starts as you pull away and stops at the trail's end; each SUV's best time on each trail is remembered.
    A RESCUE stands the other SUV in a puddle on the Field Track: get there, strap it, pull it clear; it times you.
+   (The Mountain) Nine vehicles: THE OTHER VEHICLES is a list, one row each (its name, how far off it stands); a tap
+   on one opens it: what it is, GET IN, BRING IT HERE. And two switches on the list itself: PLUS for the vehicle you
+   are in (src/ml-suv.js) and DRIFT MODE for all of them.
    ===================================================================================== */
-const MLM={btn:null,panel:null,nav:null,gb:null,open:false,page:'main',guide:null,rescue:null,run:null,bank:null,sig:'',
+const MLM={btn:null,panel:null,nav:null,gb:null,open:false,page:'main',car:'',guide:null,rescue:null,run:null,bank:null,sig:'',
   best:(()=>{try{return JSON.parse(localStorage.getItem('mountaindrift:runs')||'{}')||{};}catch(e){return {};}})()};
 const mlmClock=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 /* (a spot by the river: s metres down it, b metres across from its middle (under 0: its left, south-east side); the
@@ -98,7 +101,17 @@ function mlmTune(id){const t=GAME.car;if(!t||t.rt)return;const k=mlSuvKind(t);
   MLSV.tune[k]=id;const i=mlSuvIdx(k),q=mlTuneHp(k,mlTuneOf(k));try{localStorage.setItem('mountaindrift:tune:'+k,MLSV.tune[k]);}catch(e){}mlmClose();
   if(i>=0&&i!==t.bi){const d=GAME.dirt;spawnCar(i,t.p[0],t.p[2],mlvYaw(t));GAME.dirt=d;
     {const n=GAME.car.pt;if(n.st==='off'){n.st='run';n.we=n.e.idle*TAU/60;}}MLR.stuck=false;MLR.stuckT=0;MLV.quiet=APP.t+4;}
-  say('THE '+ML_SUV_NAME[k]+', '+q.name+': '+q.hp.toLocaleString('en-US')+' HP',2.6);}
+  say('THE '+ML_SUV_NAME[k]+', '+q.name+': '+Math.round(q.hp*(MLSV.plus[k]?PLUS.k:1)).toLocaleString('en-US')+' HP'+(MLSV.plus[k]?' WITH PLUS':''),2.6);}
+/* (The Mountain) PLUS for the vehicle you are in, on the spot (as a tune: stopped; in Real only on dry ground and not
+   bogged, because the vehicle is made again where it stands and set on the ground) */
+function mlmPlus(){const t=GAME.car;if(!t||t.rt)return;const k=mlSuvKind(t);
+  if(t.speed>1.5){mlmClose();say('STOP FIRST: YOU ARE STILL ROLLING',2.2);return;}
+  if(MLR.mode==='real'&&(MLR.stuck||(MLS.wd||0)>.05)){mlmClose();say('PLUS: ON DRY GROUND ONLY',2.2);return;}
+  if(MLR.strap||MLR.winch||MLR.pull)mlrUnhook();
+  mlPlusSet(k,!MLSV.plus[k]);const pc=Math.round((PLUS.k-1)*100),pg=Math.round((PLUS.g-1)*100);
+  say('THE '+ML_SUV_NAME[k]+(MLSV.plus[k]?' WITH PLUS: '+pc+'% MORE POWER, GEARING '+pg+'% TALLER':', PLUS OFF: AS IT WAS'),2.8);}
+/* (The Mountain) DRIFT MODE, for every vehicle (src/ml-suv.js mlDriftSet) */
+function mlmDrift(){const on=mlDriftSet(!MLSV.drift);say(on?'DRIFT MODE ON: HANDBRAKE AND STEER STARTS A SLIDE, THE THROTTLE HOLDS IT':'DRIFT MODE OFF: THE HANDBRAKE ONLY LOCKS THE REAR WHEELS',3.4);}
 /* ---------- (Mud Lab 21) A JUMP, MEASURED ---------- */
 /* His words, 14 Nov 2026: "we're getting close to the point where I want to add the point system." Not points yet: the
    measure they would be made of. Any time all four tyres are off the ground for 0.7 s or more, the SUV went 30 ft or
@@ -141,7 +154,7 @@ function mlmUI(){if(MLM.btn)return;
 #mlMenuP{position:fixed;z-index:62;top:calc(env(safe-area-inset-top) + 48px);left:calc(50% + 48vh + 8px);width:196px;max-width:calc(50vw - 48vh - 14px);max-height:calc(100vh - 58px);overflow-y:auto;display:flex;flex-direction:column;gap:4px}
 #mlMenuP button{text-align:left;padding:9px 12px;border-radius:10px;border:1px solid rgba(242,230,210,.3);background:rgba(20,14,9,.86)}
 #mlMenuP button.h{background:rgba(201,143,74,.9);color:#1d140a;border-color:transparent}
-#mlMenuP.k{width:300px}#mlMenuP.k button{padding:7px 12px}
+#mlMenuP.k{width:300px}#mlMenuP.k button{padding:7px 12px}#mlMenuP button.n{border-style:dashed;background:rgba(20,14,9,.7);cursor:default;font-weight:500;letter-spacing:.03em}
 @media (max-aspect-ratio:3/2){#mlMenu,#mlMenuP{left:calc(env(safe-area-inset-left) + 8px)}#mlMenuP{max-width:none}}
 @media (hover:hover) and (pointer:fine){#mlMenu{top:46px}#mlMenuP{top:86px;max-height:calc(100vh - 96px)}}
 #mlGuideB{position:fixed;z-index:61;left:calc(env(safe-area-inset-left) + 12px);top:calc(50% - 76px);font:600 12px system-ui,sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:999px;border:1px solid rgba(242,230,210,.4);background:rgba(20,14,9,.82);color:#f2e6d2;cursor:pointer}
@@ -159,13 +172,18 @@ function mlmUI(){if(MLM.btn)return;
 function mlmClose(){MLM.open=false;MLM.page='main';MLKB.cap=null;APP.bigMap=false;}
 function mlmRows(){const t=GAME.car,o=MLR.other,R=[];
   if(MLM.page==='do'){R.push(['back','◂ BACK','h']);mlmDo().forEach((E,i)=>R.push(['do'+i,E.name+mlmMark(E)]));return R;}
-  /* (the alternate maps) the vehicles you are not in: get in one where it stands; in Free play, have it brought to you */
-  if(MLM.page==='veh'&&t&&!t.rt){R.push(['back','◂ BACK','h']);
-    for(const q of MLR.fleet){const kq=mlSuvKind(q),d=Math.hypot(q.p[0]-t.p[0],q.p[2]-t.p[2]);R.push(['seat:'+kq,'GET IN THE '+ML_SUV_SHORT[kq]+'  ('+Math.round(d*3.281).toLocaleString('en-US')+' FT OFF)']);if(MLR.mode==='free')R.push(['bring:'+kq,'BRING THE '+ML_SUV_SHORT[kq]+' HERE']);}
+  /* (The Mountain) the vehicles you are not in: one row each, in the fleet's order (its name, how far off it stands);
+     a tap opens it. Eight rows and BACK fit a phone held sideways; more scroll */
+  if(MLM.page==='veh'&&t&&!t.rt){R.push(['back','◂ BACK','h']);const ft=q=>Math.round(Math.hypot(q.p[0]-t.p[0],q.p[2]-t.p[2])*3.281).toLocaleString('en-US');
+    for(const kq of ML_KINDS){const q=mlrOf(kq);if(q)R.push(['car:'+kq,ML_SUV_SHORT[kq]+'  \u00b7  '+ft(q)+' FT  \u25B8']);}
     if(!MLR.fleet.length)for(const kq of ML_KINDS)if(kq!==mlSuvKind(t))R.push(['swap:'+kq,'SWITCH TO THE '+ML_SUV_SHORT[kq]]);return R;}
+  /* (one of them: what it is; get in it where it stands; in Free play, have it brought to you) */
+  if(MLM.page==='car'&&t&&!t.rt){const kq=MLM.car,q=mlrOf(kq);R.push(['back','◂ BACK','h']);if(!q)return R;
+    R.push(['knote',ML_SUV_NAME[kq]+': '+mlSpec(kq),'n']);
+    R.push(['seat:'+kq,'GET IN  ('+Math.round(Math.hypot(q.p[0]-t.p[0],q.p[2]-t.p[2])*3.281).toLocaleString('en-US')+' FT OFF)']);if(MLR.mode==='free')R.push(['bring:'+kq,'BRING IT HERE']);return R;}
   /* (Mud Lab 17, src/ml-suv.js) the tunes of the SUV you are in: what each comes to; the one it has is lit */
   if(MLM.page==='tune'&&t&&!t.rt){const k=mlSuvKind(t);R.push(['back','◂ BACK','h']);
-    for(const q of ML_TUNE[k]){mlTuneHp(k,q);R.push(['tn:'+q.id,q.name+': '+q.hp.toLocaleString('en-US')+' HP, '+q.lbft.toLocaleString('en-US')+' LB-FT. '+q.note,q===mlTuneOf(k)?'h':'']);}return R;}
+    for(const q of ML_TUNE[k]){mlTuneHp(k,q);const pk=MLSV.plus[k]?PLUS.k:1;R.push(['tn:'+q.id,q.name+': '+Math.round(q.hp*pk).toLocaleString('en-US')+' HP, '+Math.round(q.lbft*pk).toLocaleString('en-US')+' LB-FT'+(pk>1?' (PLUS)':'')+'. '+q.note,q===mlTuneOf(k)?'h':'']);}return R;}
   /* (Mud Lab 16, src/ml-keys.js) the keyboard's keys: click a row, press the key it should have */
   if(MLM.page==='keys'){R.push(['back','◂ BACK','h']);R.push(['knote',MLKB.note||'CLICK A ROW, THEN PRESS ITS NEW KEY']);
     for(const r of MLKB.rows)R.push(['key:'+r[0],MLKB.cap===r[0]?r[1]+': PRESS A KEY (ESC LEAVES IT)':r[1]+': '+mlkKeys(r[0]),MLKB.cap===r[0]?'h':'']);
@@ -173,27 +191,29 @@ function mlmRows(){const t=GAME.car,o=MLR.other,R=[];
   if(t&&!t.rt){const k=mlSuvKind(t);R.push(['veh','THE OTHER VEHICLES ▸','h']);
     if(MLR.mode==='real'&&MLR.stuck)R.push(['home','A TOW HOME']);
     if(ML_BIG[k])R.push(['size','TYRE SIZE: '+ML_TYRE[k][MLSV.big[k]?1:0].replace('s',' IN')]);if(ML_TUNE[k].length>1)R.push(['tune','TUNE: '+mlTuneOf(k).name+' ▸']);
+    R.push(['plus','PLUS: '+(MLSV.plus[k]?'ON':'OFF')]);
     const A=ML_AIRS[t.mlAirI||0];R.push(['air','TYRE AIR: '+A.psi+' PSI '+A.name]);}
-  R.push(['grip','GRIP: '+(MLS.terra?'SOIL SCIENCE':'GAME')]);R.push(['rake','CLEAR ALL RUTS']);R.push(['todo','THINGS TO DO ▸','h']);
+  R.push(['drift','DRIFT MODE: '+(MLSV.drift?'ON':'OFF')]);R.push(['grip','GRIP: '+(MLS.terra?'SOIL SCIENCE':'GAME')]);R.push(['rake','CLEAR ALL RUTS']);R.push(['todo','THINGS TO DO ▸','h']);
   /* (the keys' list only where there is a keyboard: a key has been pressed, or the pointer is a mouse) */
   if(MLKB.seen||matchMedia('(hover:hover) and (pointer:fine)').matches)R.push(['keys','KEYS ▸','h']);
   if(MLM.guide)R.push(['stop',MLM.run?'END THE RUN':'STOP GUIDING']);return R;}
 function mlmPick(k){MLM.sig='';const t=GAME.car;
   /* (a refusal is said where it can be read: the game's messages are drawn under the open map, so it closes first) */
-  if((k==='size'||k==='air'||k.slice(0,5)==='swap:'||k.slice(0,5)==='seat:')&&t&&!t.rt&&t.speed>1.5){mlmClose();say('STOP FIRST: YOU ARE STILL ROLLING',2.2);return;}
-  if(k==='veh'){MLM.page='veh';return;}
+  if((k==='size'||k==='air'||k==='plus'||k.slice(0,5)==='swap:'||k.slice(0,5)==='seat:')&&t&&!t.rt&&t.speed>1.5){mlmClose();say('STOP FIRST: YOU ARE STILL ROLLING',2.2);return;}
+  if(k==='veh'){MLM.page='veh';return;}if(k.slice(0,4)==='car:'){MLM.page='car';MLM.car=k.slice(4);return;}
+  if(k==='plus'){mlmPlus();return;}if(k==='drift'){mlmDrift();return;}
   if(k==='tune'){MLM.page='tune';return;}if(k.slice(0,3)==='tn:'){mlmTune(k.slice(3));return;}
   if(k==='rake'){mlmClose();mlmClear();return;}
   if(k==='keys'){MLM.page='keys';MLKB.note='';MLKB.cap=null;return;}if(k==='knote')return;if(k==='kreset'){MLKB.cap=null;mlkReset();return;}
   if(k.slice(0,4)==='key:'){const q=k.slice(4);MLKB.cap=MLKB.cap===q?null:q;return;}
   if(k.slice(0,5)==='swap:'){mlSuvSet(k.slice(5));MLR.stuck=false;MLR.stuckT=0;mlmClose();return;}
   if(k.slice(0,5)==='seat:'){mlrSeat(mlrOf(k.slice(5)));mlmClose();}else if(k.slice(0,6)==='bring:'){mlrBring(mlrOf(k.slice(6)));mlmClose();}else if(k==='home'){mlrHome();mlmEnd();mlmClose();}
-  else if(k==='size')mlmSize();else if(k==='air')mlrAirNext();else if(k==='grip')mlGripToggle();else if(k==='todo')MLM.page='do';else if(k==='back'){MLM.page='main';MLKB.cap=null;}
+  else if(k==='size')mlmSize();else if(k==='air')mlrAirNext();else if(k==='grip')mlGripToggle();else if(k==='todo')MLM.page='do';else if(k==='back'){MLM.page=MLM.page==='car'?'veh':'main';MLKB.cap=null;}
   else if(k==='stop'){MLM.guide=null;MLM.rescue=null;MLM.run=null;}else if(k.slice(0,2)==='do'){const E=mlmDo()[+k.slice(2)];if(E)mlmGo(E);}}
 /* ---------- each frame ---------- */
 function mlmTick(t){mlmUI();const map=APP.bigMap&&GAME.state==='drive';
   if(!map&&MLM.open){MLM.open=false;MLM.page='main';}
-  if(MLKB.cap&&!(map&&MLM.open&&MLM.page==='keys'))MLKB.cap=null;MLM.panel.classList.toggle('k',MLM.page==='keys'||MLM.page==='tune'||MLM.page==='veh'||MLM.page==='do');
+  if(MLKB.cap&&!(map&&MLM.open&&MLM.page==='keys'))MLKB.cap=null;MLM.panel.classList.toggle('k',MLM.page==='keys'||MLM.page==='tune'||MLM.page==='veh'||MLM.page==='car'||MLM.page==='do');
   {const g=MLM.gb,on=map&&!!MLV.jb&&!MLV.jb.hidden&&!!MLV.sel;if(g.hidden===on)g.hidden=!on;}
   if(MLM.btn.hidden===map)MLM.btn.hidden=!map;const showP=map&&MLM.open;if(MLM.panel.hidden===showP)MLM.panel.hidden=!showP;
   if(showP){const R=mlmRows(),sig=JSON.stringify(R);if(sig!==MLM.sig){MLM.sig=sig;MLM.panel.innerHTML=R.map(r=>'<button type="button" data-k="'+r[0]+'"'+(r[2]?' class="'+r[2]+'"':'')+'>'+r[1].replace(/&/g,'&amp;')+'</button>').join('');}}
@@ -206,4 +226,4 @@ function mlmTick(t){mlmUI();const map=APP.bigMap&&GAME.state==='drive';
   if(show){const dx=G.x-t.p[0],dz=G.z-t.p[2],d=Math.hypot(dx,dz),fx=t.M[0],fz=t.M[6],a=Math.atan2(-dx*fz+dz*fx,dx*fx+dz*fz),ft=m=>Math.round(m*3.281).toLocaleString('en-US')+' FT';
     n.firstChild.style.transform='rotate('+a.toFixed(2)+'rad)';const tx=G.leg?G.name+'  '+ft(G.togo)+'  '+mlmClock(G.clock):G.name+'  '+ft(d);if(n.lastChild.textContent!==tx)n.lastChild.textContent=tx;
     if(!G.leg&&d<16&&!(t.rt&&G.run)){MLM.guide=null;say(G.brief||('YOU ARE AT '+G.name),5);if(G.run)mlmRun(G.run.name,G.run.n,G.run.i);}}}
-window.__mlm={MLM,mlmGuide,mlmGo,mlmDo,mlmRescue,mlmPick,mlmRows,mlmSize,mlmRun,mlmTune,mlmClear,MLJ,mljTick};
+window.__mlm={mlmPlus,mlmDrift,MLM,mlmGuide,mlmGo,mlmDo,mlmRescue,mlmPick,mlmRows,mlmSize,mlmRun,mlmTune,mlmClear,MLJ,mljTick};

@@ -3,6 +3,9 @@
    the engine's bay with the Rock & Mud. The engine's garage of other cars, its races, challenges, career and traffic
    stay out of the menus. The build's name in the corner, so you can tell which one you opened. On the phone's
    driving screen: no N2O, O/D OFF, REAR or HORN buttons (his rule: every button has to earn its place).
+   (The Mountain) The engine's E-BRAKE button over the brake pedal is NOT among the hidden ones, and is not to be: on
+   this map the handbrake starts a drift (src/ml-suv.js, DRIFT MODE). The title's vehicle chooser is src/ml-suv.js
+   mlSuvTitle (one vehicle at a time, a button each side); the way to play is src/ml-recover.js mlrTitle.
    ===================================================================================== */
 const ML_BUILD='mud-lab-7';
 function mlTitle(){
