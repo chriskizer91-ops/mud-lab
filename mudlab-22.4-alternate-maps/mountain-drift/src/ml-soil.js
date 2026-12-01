@@ -91,11 +91,11 @@ function mlC(a,x,z,sc){const M=MLS.NM,fx=Math.max(0,Math.min(M-1.001,(x-MLS.x0)/
 /* ---------- every 64 cm, in blocks of 41 m made as the truck comes near: height, water level, the trail's distance ---------- */
 const MLZB={};
 function mlBlock(bi,bj){const key=bj*MLS.NB+bi;let B=MLS.blocks.get(key);if(B)return B;
-  const n=MLS.BN,A=WG.mlA,h=new Float32Array(n*n),wl=new Float32Array(n*n),td=new Float32Array(n*n);
-  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i;WG.mlZone(MLS.x0+(bi*n+i+.5)*MLS.BC-A.x,MLS.z0+(bj*n+j+.5)*MLS.BC-A.z,MLZB);h[k]=MLZB.h;wl[k]=MLZB.wl;td[k]=Math.min(4,MLZB.trail);}
-  B={h,wl,td};MLS.blocks.set(key,B);return B;}
+  const n=MLS.BN,A=WG.mlA,h=new Float32Array(n*n),wl=new Float32Array(n*n),td=new Float32Array(n*n),rd=new Float32Array(n*n);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=j*n+i;WG.mlZone(MLS.x0+(bi*n+i+.5)*MLS.BC-A.x,MLS.z0+(bj*n+j+.5)*MLS.BC-A.z,MLZB);h[k]=MLZB.h;wl[k]=MLZB.wl;td[k]=Math.min(4,MLZB.trail);rd[k]=Math.min(14,MLZB.rd);}
+  B={h,wl,td,rd};MLS.blocks.set(key,B);return B;}
 /* one 64 cm cell (across blocks) */
-function mlBC(arr,i,j){const n=MLS.BN,bi=Math.floor(i/n),bj=Math.floor(j/n);if(bi<0||bj<0||bi>=MLS.NB||bj>=MLS.NBZ)return arr==='wl'?-99:0;const B=mlBlock(bi,bj);return B[arr][(j-bj*n)*n+(i-bi*n)];}
+function mlBC(arr,i,j){const n=MLS.BN,bi=Math.floor(i/n),bj=Math.floor(j/n);if(bi<0||bj<0||bi>=MLS.NB||bj>=MLS.NBZ)return arr==='wl'?-99:arr==='rd'?14:0;const B=mlBlock(bi,bj);return B[arr][(j-bj*n)*n+(i-bi*n)];}
 /* the trails' worn two-track: two ruts 9 cm deep, 1.72 m apart, a slight crown between */
 const mlTrailRut=d=>d>=2.2?0:-.09*Math.exp(-Math.pow((d-.86)/.17,2))+.015*Math.exp(-d*d/.18);
 const mlTrailRutD=d=>d>=2.2?0:.09*2*(d-.86)/(.17*.17)*Math.exp(-Math.pow((d-.86)/.17,2))-.015*2*d/.18*Math.exp(-d*d/.18);
@@ -111,6 +111,19 @@ function mlBase(x,z,g){const C=MLS.BC,fx=(x-MLS.x0)/C-.5,fz=(z-MLS.z0)/C-.5,i=Ma
 /* the trail's ruts alone at a point (for the picture) */
 function mlTrailAt(x,z){const C=MLS.BC,fx=(x-MLS.x0)/C-.5,fz=(z-MLS.z0)/C-.5,i=Math.floor(fx),j=Math.floor(fz),ax=fx-i,az=fz-j;
   const ta=mlBC('td',i,j),tb=mlBC('td',i+1,j),tc=mlBC('td',i,j+1),td=mlBC('td',i+1,j+1);return mlTrailRut(ta+(tb-ta)*ax+(tc-ta)*az+(ta-tb-tc+td)*ax*az);}
+/* (The Mountain) THE ROADS UNDER A TYRE. How far the middle of the nearest road is (m; 14 when there is none near),
+   every 64 cm with the blocks; what the road is made of there (0 dirt, 1 gravel, 2 asphalt) is the world's own rule
+   (src/ml-world.js mlRoadKind). mlRoad: how much of a point is road (0..1), its kind left in ML_RK.
+   A dirt road is the world's own soil, packed: nothing here changes it. GRAVEL is a bed of stone on hard ground: a
+   tyre hardly sinks, spinning scratches a shallow groove and throws stones and dust. ASPHALT is sealed: nothing
+   sinks, digs, throws or sticks, and the engine's own grip for tarmac is all there is */
+const ML_ROADSOIL=[null,
+  {D:.004,max:.022,berm:.3,dig:.004,roost:14,fling:0,dust:1.1,grip:1,slump:0,spring:0,size:.35,c:3,phi:38},
+  {D:0,max:0,berm:0,dig:0,roost:0,fling:0,dust:0,grip:1,slump:0,spring:0,size:.3,c:400,phi:45}];
+let ML_RK=0;
+function mlRoad(x,z){const C=MLS.BC,fx=(x-MLS.x0)/C-.5,fz=(z-MLS.z0)/C-.5,i=Math.floor(fx),j=Math.floor(fz),ax=fx-i,az=fz-j,a=mlBC('rd',i,j),b=mlBC('rd',i+1,j),c=mlBC('rd',i,j+1),e=mlBC('rd',i+1,j+1);
+  if(a>13.9&&b>13.9&&c>13.9&&e>13.9){ML_RK=0;return 0;}
+  const d=a+(b-a)*ax+(c-a)*az+(a-b-c+e)*ax*az,k=ML_RK=WG.mlRoadKind(x-WG.mlA.x),hw=WG.mlRhw[k];return sst(hw+.3,hw-.3,d);}
 /* the water's level at a point (over h0; -99 none): the highest of the four 64 cm cells round it (water lies flat) */
 function mlWL(x,z){const C=MLS.BC,i=Math.floor((x-MLS.x0)/C-.5),j=Math.floor((z-MLS.z0)/C-.5);return Math.max(mlBC('wl',i,j),mlBC('wl',i+1,j),mlBC('wl',i,j+1),mlBC('wl',i+1,j+1));}
 /* what's under a point: the soils' weights (loam is what's left), its moisture, the sod and the woods, the water */
@@ -421,7 +434,8 @@ function mlGround(x,z,o){
   /* the surface for the engine's grip, sound and dirt: the soil's (wet soft soils as mud, turned loam as the ruts),
      deep water as water */
   mlWeights(x,z,MLG);const t=MLS.tiles[(j>>6)*MLS.NT+(i>>6)],ch=t?t.ch[((j&63)<<6)|(i&63)]:0,wd=MLG.wl-y,soft=MLG.silt+MLG.peat+MLG.clay;
-  o.surf=wd>.2?'water':soft>.5&&MLG.moist>.45?'mud':MLG.sand>.5?'sand':MLG.grass>.5&&ch<130?'grass':ch>130?(MLG.moist>.55?'mud':'ruts'):MLG.moist<.3&&soft<.5?'dirt':'dirt';
+  const ro=mlRoad(x,z);
+  o.surf=wd>.2?'water':ro>.5?(ML_RK===2?'asphalt':ML_RK===1?'gravel':'dirt'):soft>.5&&MLG.moist>.45?'mud':MLG.sand>.5?'sand':MLG.grass>.5&&ch<130?'grass':ch>130?(MLG.moist>.55?'mud':'ruts'):MLG.moist<.3&&soft<.5?'dirt':'dirt';
   return true;}
 
 const ML_BK=[],ML_BW=[],ML_BT=[];
@@ -836,6 +850,8 @@ function mlStepCar(dt,t){
     if(!w.contact){w.mlFz=0;continue;}
     const fi=(w.cp[0]-MLS.x0)/MLS.C,fj=(w.cp[2]-MLS.z0)/MLS.C;if(fi<8||fj<8||fi>MLS.N-8||fj>MLS.NZ-8){w.mlGrip=1;if(MLS.terra)mlWheelDrag(w,.015,0);continue;}
     const W=mlWeights(w.cp[0],w.cp[2],MLW),wd=W.wl-(w.cp[1]-MLS.h0),S=mlParams(W,wd>0?.6:0),wR=Math.abs(w.w*w.R),clayWet=W.clay*sst(.35,.7,W.moist);w.mlOn=true;w.mlWd=wd;w.mlWdT=MLS.clock;w.mlWdE=wd>.015?Math.min(wd,mlStand(w.cp[0]+sax,w.cp[2]+saz)):wd;
+    /* (The Mountain) gravel or asphalt under this tyre: the road's own numbers in place of the soil's, by how much of it is road */
+    const ro=mlRoad(w.cp[0],w.cp[2]),rk=ML_RK,hard=rk?ro:0;if(hard>0){const G=ML_ROADSOIL[rk];for(const q of ML_KEYS)S[q]+=(G[q]-S[q])*hard;if(rk===2)S.m*=1-hard;}w.mlRoad=hard;w.mlRoadK=rk;
     /* (the tread (Mud Lab 6): how well its lugs bite into soft soil against a mud-terrain's, from the engine's own grip in
        mud: 1 for the Rock & Mud's mud-terrains, .69 for his SUV's all-seasons; a fine tread packs with clay sooner and
        throws it out later) */
@@ -850,13 +866,14 @@ function mlStepCar(dt,t){
        into it; the work of pushing through it, more the deeper the tyre is in */
     const z=Math.max(0,-mlRut(fi|0,fj|0))+.01,L=((MLS.terra?ML_T.L0:.16)+Math.sqrt(2*w.R*z))*(A?A.kL:1),Ar=(w.front?t.c.tyreW:t.c.tyreWR)*L,Fz=Math.max(800,w.Fz);zS+=z;nZ++;w.mlZ=z;
     {const gW=t.world&&t.world.grip?(t.world.grip[w.surf]??1):1;w.mlMuT=Math.max(.08,Math.min(ML_T.cap*gW,ML_T.mu*gW*(1-.4*w.mlClog)*(S.c*1000*Ar/Fz*lug*(ML_T.lf?Math.min(1,w.Fz/(m*9.81/4*.8)):1)+Math.tan(S.phi*Math.PI/180)*(.85+.15*lug))*(wd>.05?.9:1)*(A?1+A.g*W.sand*.9*(1-S.m):1)));}
+    if(hard>.5)w.mlMuT=undefined;
     if(MLS.terra){const kz=ML_T.rr*Math.sqrt(z/w.R);mlWheelDrag(w,.015+kz,kz*ML_T.rv*S.m);res+=w.Fz*kz*(1+ML_T.rv*S.m*Math.abs(w.vl));}
     if(A&&A.rr){const dv=Math.min(Math.abs(w.vl),A.rr*2.45*(1-soft)*dt)*Math.sign(w.vl),fx=w.f[0],fz=w.f[2],fl=Math.hypot(fx,fz)||1;t.v[0]-=fx/fl*dv;t.v[2]-=fz/fl*dv;}
     /* tyres come out of water or wet mud wet, and dry as they roll on */
     const wetSoil=W.moist*Math.max(W.silt+W.peat+W.clay*.6,.4);if(wd>.01||wetSoil>.55)w.mlWet=1;else w.mlWet=Math.max(0,w.mlWet-dt*(.04+.025*Math.abs(w.vl)));
     if(w.mlWdE>.03){const mv=Math.hypot(t.v[0],t.v[2])+Math.abs(wR-Math.abs(w.vl))*.4;w.mlWk=(w.mlWk||0)+mv*dt;
       if(w.mlWk>.7&&MLS.clock-MLWK.t>.11){w.mlWk=0;const tv=Math.hypot(t.v[0],t.v[2]);mlWake(w.cp[0],w.cp[2],Math.min(1,.35+mv*.16)*Math.min(1,wd/.1)*(t===GAME.car?1-.5*sst(1.2,3.5,tv):1),Math.sqrt(9.81*Math.max(.03,Math.min(wd,1))));}}
-    mlStamp(t,w,dt,S,W);if(!reduce)mlThrow(t,w,dt,S,W,wd);
+    if(!(rk===2&&hard>.6)){mlStamp(t,w,dt,S,W);if(!reduce)mlThrow(t,w,dt,S,W,wd);}
     if(clayWet>.4&&roll>.2)GAME.dirt=Math.min(1,GAME.dirt+dt*.012*clayWet);}
   /* the belly in the mud (Mud Lab 6): sunk deeper than the body's underside sits above the tyres' bottoms, the axles and
      the floor plough the soil between the ruts; soft soil pushes back on them as on a blade (its stickiness over the
@@ -968,7 +985,9 @@ function mlPaintMap(){
     MLPM.m(cy,cl(196,118,mo),cl(178,100,mo),cl(142,78,mo));MLPM.m(si,cl(170,96,mo),cl(152,84,mo),cl(120,62,mo));MLPM.m(pe,58,52,32);MLPM.m(sa,cl(222,170,mo),cl(176,128,mo),cl(116,82,mo));
     /* (the white country: bare soil bleached, as src/ml-look.glsl paints it) */
     if(WG.mlWhite){const wk=WG.mlWhite(MLS.x0-WG.mlA.x+(i+.5)*MLS.CM,MLS.z0-WG.mlA.z+(j+.5)*MLS.CM);if(wk>0){const l=(MLPM.r+MLPM.g+MLPM.b)/765,q=.55+.9*l;MLPM.m(wk,232*q,229*q,220*q);}}
-    MLPM.m(gr*.85,cl(170,96,mo),cl(160,128,mo),cl(84,58,mo));MLPM.m(wd*.9,34,64,34);MLPM.m(tr*.9,218,196,150);
+    MLPM.m(gr*.85,cl(170,96,mo),cl(160,128,mo),cl(84,58,mo));MLPM.m(wd*.9,34,64,34);
+    /* (The Mountain) the roads by what they are made of: dirt tan, gravel pale, asphalt dark */
+    {const rk=WG.mlRoadKind(MLS.x0-WG.mlA.x+(i+.5)*MLS.CM),t=Math.min(1,tr*1.7);if(rk===2)MLPM.m(t,46,48,54);else if(rk===1)MLPM.m(t,214,208,192);else MLPM.m(t,196,150,96);}
     const wl=MLS.cW[k],h=MLS.cB[k];if(wl>h)MLPM.m(Math.min(1,.55+(wl-h)*1.2),42,62,70);r=MLPM.r;g=MLPM.g;b=MLPM.b;
     /* hill shade, the light from the north-west */
     const hx=MLS.cB[j*M+Math.min(M-1,i+1)]-MLS.cB[j*M+Math.max(0,i-1)],hz=MLS.cB[Math.min(MZ-1,j+1)*M+i]-MLS.cB[Math.max(0,j-1)*M+i],sh=Math.max(.6,Math.min(1.35,1+(hx+hz)*-.12));

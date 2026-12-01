@@ -133,6 +133,10 @@ function mlStack(uE,offE,offA,offB,r,d0,n,dH,gap){const o=[],H=mlProf(uE,mlAxis(
   for(let m=0;m<n;m++){const off=m%2?offB:offA;let u=mlFit(off,H+(m+.85)*dH,uE-200,uE+900);if(m>1)u=Math.max(u,o[m-2][0]+gap);if(m)u=Math.max(u,o[m-1][0]-30);
     o.push([u,mlAxis(u+3072)+off,r,m%2?-d0:d0]);}
   return o;}
+/* what a road is made of is where it is: the dirt loop and its rung west of the lower links' middle, the asphalt loop
+   and its rung east of the upper links' middle, gravel between; and how wide each kind is (half its width, m) */
+function mlRoadKind(u){return u<-992?0:u<848?1:2;}
+const ML_RHW=[3.6,4,4.6];
 const ML_NODES={N1:[-1072,-240],S1:[-1072,290],N2:[-912,-240],S2:[-912,290],N3:[768,-290],S3:[768,240],N4:[928,-290],S4:[928,240]};
 const ML_ROADS=(()=>{const N=ML_NODES,R=[],rev=a=>a.slice().reverse(),A=(x,off)=>[x-3072,mlAxis(x)+off];
   const road=(name,kind,hw,a,b,W,loop)=>R.push({name,kind,hw,a,b,loop,y:null,pts:mlLine([N[a]].concat(W,[N[b]]))});
@@ -232,7 +236,7 @@ const MLTQ={d:0,n:-1,i:0,f:0},MLCQ={d:0,n:-1,i:0,f:0},MLRQ={d:0,n:-1,i:0,f:0,d2:
 function mlZone(u,v,o){
   mlLand(u,v,o);
   const e=ML_E(u,v),n2=vn(u/37,v/37,832)-.5;
-  let h=o.h,clay=o.clay,silt=o.silt,peat=o.peat,sand=o.sand,wl=ML_NONE,moist=o.moist,wood=o.wood,trk=0,ck=0,road=0,rk=0,lake=0;
+  let h=o.h,clay=o.clay,silt=o.silt,peat=o.peat,sand=o.sand,wl=ML_NONE,moist=o.moist,wood=o.wood,trk=0,ck=0,road=0,rk=0,lake=0,rd=99;
   /* THE STREAM: its little valley, its channel, its pools; gravel bars and wet meadow beside it, willows here and there */
   mlCreekInit();mlNear(ML_IDX.creek,ML_CK_F,u,v,MLCQ);
   if(MLCQ.n>=0&&MLCQ.d<70){const C=ML_CREEK,i=MLCQ.i,f=MLCQ.f,s=C[i][2]+(C[i+1][2]-C[i][2])*f,B=MLCK.B[i]+(MLCK.B[i+1]-MLCK.B[i])*f,d=MLCQ.d,
@@ -257,9 +261,9 @@ function mlZone(u,v,o){
   /* THE ROADS: each laid to its own heights, a slight crown, the ground beside it cut or filled to meet it over 16 m;
      where two meet, the ground lies between the two by how near each is. No trees within 4 m of the edge */
   mlNear2(u,v,MLRQ);
-  if(MLRQ.n>=0&&MLRQ.d<34){const R=ML_ROADS[MLRQ.n],Y=mlRoadY(R),d=MLRQ.d;let y=Y[MLRQ.i]+(Y[MLRQ.i+1]-Y[MLRQ.i])*MLRQ.f,k=sst(R.hw+16,R.hw+1.5,d),on=sst(R.hw+.9,R.hw-.3,d),hw=R.hw,kind=R.kind,dn=d;
+  if(MLRQ.n>=0&&MLRQ.d<34){const R=ML_ROADS[MLRQ.n],Y=mlRoadY(R),d=MLRQ.d;const kind=mlRoadKind(u),hw=ML_RHW[kind];let y=Y[MLRQ.i]+(Y[MLRQ.i+1]-Y[MLRQ.i])*MLRQ.f,k=sst(R.hw+16,R.hw+1.5,d),on=sst(hw+.9,hw-.3,d),dn=d;rd=d;
     if(MLRQ.n2>=0&&MLRQ.d2<34){const R2=ML_ROADS[MLRQ.n2],Y2=mlRoadY(R2),y2=Y2[MLRQ.i2]+(Y2[MLRQ.i2+1]-Y2[MLRQ.i2])*MLRQ.f2,k2=sst(R2.hw+16,R2.hw+1.5,MLRQ.d2),on2=sst(R2.hw+.9,R2.hw-.3,MLRQ.d2);
-      const w1=k*k+1e-6,w2=k2*k2;y=(y*w1+y2*w2)/(w1+w2);k=Math.max(k,k2);if(on2>on){on=on2;kind=R2.kind;hw=R2.hw;dn=MLRQ.d2;}}
+      const w1=k*k+1e-6,w2=k2*k2;y=(y*w1+y2*w2)/(w1+w2);k=Math.max(k,k2);}
     y+=.05*sst(hw,0,dn)*on;
     h=h+(y-h)*k;if(k>.5&&wl>ML_NONE+1&&wl<h+.05)wl=ML_NONE;
     /* (a road's own ground: dirt is the soil packed, gravel a bed of stone, asphalt sealed) */
@@ -273,7 +277,7 @@ function mlZone(u,v,o){
   const grass=(1-wood)*(1-sst(.3,.7,clay+sand+peat+silt))*(wl>ML_NONE+1?0:1)*(.6+.4*sst(.15,.5,moist))*(1-trk)*(1-.55*o.top*sst(.35,.6,fbm(u/50,v/50,2,973)));
   o.h=h;o.clay=clay;o.silt=silt;o.peat=peat;o.sand=sand;o.moist=moist;o.wl=wl;o.grass=Math.max(0,Math.min(1,grass));o.wood=wood;o.trail=99;
   o.strip=0;o.stripD=99;o.trk=trk;o.jmp=0;o.isle=0;o.lake=lake;o.lane=0;o.bogK=0;o.dc=1e9;
-  o.rv=0;o.rvD=1e9;o.rvW=0;o.rvS=0;o.slough=0;o.ck=ck;o.road=road;o.rk=rk;o.oxbow=0;return o;}
+  o.rv=0;o.rvD=1e9;o.rvW=0;o.rvS=0;o.slough=0;o.ck=ck;o.road=road;o.rk=rk;o.rd=rd;o.oxbow=0;return o;}
 const MLZ={};
 function mlBaseH(u,v){return mlZone(u,v,MLZ).h;}
 function mlMat(u,v,o){mlZone(u,v,o);o.mud=Math.max(o.silt,o.peat);o.rock=0;
@@ -289,6 +293,9 @@ function mlLayerRows(u0,v0,CM,M,j0,j1){const n=(j1-j0)*M,B=new Float32Array(n),W
   for(let j=j0;j<j1;j++)for(let i=0;i<M;i++){const k=(j-j0)*M+i;mlZone(u0+(i+.5)*CM,v0+(j+.5)*CM,o);
     B[k]=o.h;Wl[k]=o.wl>-90?o.wl:o.h-1;Mo[k]=Math.round(o.moist*255);const w=[o.clay,o.silt,o.peat,o.sand];for(let c=0;c<4;c++)S1[k*4+c]=Ms[c*n+k]=Math.round(Math.max(0,Math.min(1,w[c]))*255);
     Gr[k]=Math.round(o.grass*255);Wd[k]=Math.round(o.wood*255);Tr[k]=o.trail<3.6?Math.round(255*(1-o.trail/3.6)):o.trk>.6?150:0;
+    /* (the picture's second texture has no silt on this map: its place carries how near the road's middle is, 255 at it,
+       0 at 12.75 m and beyond, for the ground's shader to paint the roads from: src/ml-look.glsl) */
+    S1[k*4+1]=Math.round(255*Math.max(0,1-o.rd/12.75));
     S0[k*4]=mlHalfW(B[k]);S0[k*4+1]=mlHalfW(Wl[k]);S0[k*4+2]=mlHalfW(Mo[k]/255);S0[k*4+3]=mlHalfW(Gr[k]>=Wd[k]?Gr[k]/255:-Wd[k]/255);}
   return {j0,j1,B,Wl,Mo,Ms,Gr,Wd,Tr,S0,S1};}
 /* the country round it, out to the edge of the world: the valley's sides carried on up to ridges either side, peaks
