@@ -46,7 +46,9 @@ function mlFloor(x){
     +30*sst(2700,3900,x)             /* the high meadow, at the tree line */
     +105*sst(4020,4440,x)            /* THE HEADWALL */
     +18*sst(4440,5300,x)             /* the cirque */
-    +45*sst(5300,5900,x);}           /* up to the Pass */
+    +45*sst(5100,5900,x);}           /* up to the Pass */
+/* how far from its middle the valley's floor runs before its sides rise: a trough below, a wide bowl from the headwall up */
+function mlFlat(x){return 250+150*sst(3700,4100,x);}
 /* how high the valley's sides stand over its floor at the strip's edge */
 function mlSideA(x){return 95+55*sst(1500,4200,x)+40*sst(4300,5600,x);}
 /* the Lake, the Tarn, the Pass */
@@ -54,9 +56,9 @@ const ML_LAKE={u:-2592,v:40,ru:185,rv:245},ML_TARN={u:1790,v:-30,ru:95,rv:70,W:0
 const ML_BUTTE={u:2790,v:60,R:1,H:0},ML_LOOK={u:2790,v:60};   /* (names Mud Lab's other parts ask for: the Pass stands in) */
 /* W, the land's height over the Lake's water, before anything is cut into it */
 function mlProf(u,v){const x=u+3072,ax=mlAxis(x),d=Math.abs(v-ax),A=mlSideA(x);
-  let W=mlFloor(x)+A*Math.pow(sst(250,860,d),1.1)+.012*Math.max(0,d-40);
+  let W=mlFloor(x)+A*Math.pow(sst(mlFlat(x),860,d),1.1)+.012*Math.max(0,d-40);
   /* the valley's head: the land stands up round the east end, with the Pass a saddle in it */
-  const hd=sst(5450,6144,x),sad=Math.exp(-Math.pow((v-ML_PASS.v)/210,2));
+  const hd=sst(5650,6144,x),sad=Math.exp(-Math.pow((v-ML_PASS.v)/330,2));
   W+=hd*(70*(1-.85*sad)+60*sst(250,700,Math.abs(v-ML_PASS.v)));
   return W;}
 /* ---------- the land, with what wears it: gullies and spurs down the valley's sides, knolls, the head's crags; its
@@ -64,7 +66,7 @@ function mlProf(u,v){const x=u+3072,ax=mlAxis(x),d=Math.abs(v-ax),A=mlSideA(x);
 function mlLand(u,v,o){
   const x=u+3072,ax=mlAxis(x),d=Math.abs(v-ax),n1=vn(u/9,v/9,831)-.5,n2=vn(u/37,v/37,832)-.5;
   let W=mlProf(u,v);
-  const side=sst(270,560,d),alp=sst(3700,4250,x),top=sst(4300,4700,x),wall=sst(3900,4050,x)*sst(4480,4380,x),bot=1-sst(640,900,x);
+  const fl=mlFlat(x),side=sst(fl+20,fl+310,d),alp=sst(3700,4250,x),top=sst(4300,4700,x),wall=sst(3900,4050,x)*sst(4480,4380,x),bot=1-sst(640,900,x);
   /* GULLIES AND SPURS down the sides (they lie north and south), deeper higher up the valley */
   const g=Math.abs(fbm(u/190+1.3,v/620-2.2,2,960)-.5),g2=Math.abs(fbm(u/80+4.1,v/260+.7,2,961)-.5);
   const val=Math.pow(sst(.085,0,g),1.2),val2=sst(.06,0,g2),D=(5+7*alp)*side;
@@ -114,7 +116,13 @@ const ML_TRAILS=[],ML_HOLES=[];
    measured bends come from mlBends: a run of points [u, v] and circles [cu, cv, r, dir] (dir 1 a right-hand bend, -1 a
    left-hand one, as you drive it), joined by the straight that touches each circle: the bend's waypoints every 18
    degrees, the straight's every 40 m ---------- */
-function mlBends(Q){const E=Q.map(q=>({u:q[0],v:q[1],r:q[2]||0,d:q[3]||0})),o=[],T=[];
+function mlBends(Q){
+  /* (a corner: [u, v, r] with no dir is where two straights would meet, rounded to radius r: the circle that touches
+     both, whichever way the road turns there) */
+  Q=Q.map((q,i)=>{if(q.length!==3||!i||i===Q.length-1)return q;const p=Q[i-1],n=Q[i+1],ax=p[0]-q[0],az=p[1]-q[1],bx=n[0]-q[0],bz=n[1]-q[1],la=Math.hypot(ax,az),lb=Math.hypot(bx,bz),
+      c=(ax*bx+az*bz)/(la*lb),h=Math.acos(Math.max(-1,Math.min(1,c)))/2;if(h>1.45)return [q[0],q[1]];
+    let ex=ax/la+bx/lb,ez=az/la+bz/lb;const le=Math.hypot(ex,ez)||1,k=q[2]/Math.sin(h)/le;return [q[0]+ex*k,q[1]+ez*k,q[2],(-ax)*bz-(-az)*bx>0?1:-1];});
+  const E=Q.map(q=>({u:q[0],v:q[1],r:q[2]||0,d:q[3]||0})),o=[],T=[];
   for(let i=0;i<E.length-1;i++){const a=E[i],b=E[i+1],Du=b.u-a.u,Dv=b.v-a.v,L=Math.hypot(Du,Dv),k=b.d*b.r-a.d*a.r;T.push(Math.atan2(Dv,Du)-Math.asin(Math.max(-1,Math.min(1,k/L))));}
   const put=(u,v)=>{const l=o[o.length-1];if(l){const L=Math.hypot(u-l[0],v-l[1]);if(L<1)return;const n=Math.floor(L/40);for(let k=1;k<=n;k++){const t=k/(n+1);if(L>55)o.push([l[0]+(u-l[0])*t,l[1]+(v-l[1])*t]);}}o.push([u,v]);};
   for(let i=0;i<E.length;i++){const e=E[i];if(!e.r){put(e.u,e.v);continue;}
@@ -139,47 +147,52 @@ function mlRoadKind(u){return u<-992?0:u<848?1:2;}
 const ML_RHW=[3.6,4,4.6];
 const ML_NODES={N1:[-1072,-240],S1:[-1072,290],N2:[-912,-240],S2:[-912,290],N3:[768,-290],S3:[768,240],N4:[928,-290],S4:[928,240]};
 const ML_ROADS=(()=>{const N=ML_NODES,R=[],rev=a=>a.slice().reverse(),A=(x,off)=>[x-3072,mlAxis(x)+off];
-  const road=(name,kind,hw,a,b,W,loop)=>R.push({name,kind,hw,a,b,loop,y:null,pts:mlLine([N[a]].concat(W,[N[b]]))});
+  /* (a road's line, eased: where a straight meets a curve the line through the waypoints can kink; ten passes of
+     averaging each point with its neighbours round a kink off to about 30 m and move a 17 m hairpin by a couple of
+     metres. The ends stay where the junctions are) */
+  const ease=P=>{for(let p=0;p<10;p++){const q=P.map(a=>[a[0],a[1]]);for(let i=2;i<P.length-2;i++){P[i][0]=(q[i-1][0]+2*q[i][0]+q[i+1][0])/4;P[i][1]=(q[i-1][1]+2*q[i][1]+q[i+1][1])/4;}}
+    let d=0;for(let i=0;i<P.length;i++){if(i)d+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);P[i][2]=d;}return P;};
+  const road=(name,kind,hw,a,b,W,loop)=>R.push({name,kind,hw,a,b,loop,y:null,pts:ease(mlLine([N[a]].concat(W,[N[b]])))});
   /* a rung: out of the rail the way the rail runs, a quarter turn, straight across the valley, a quarter turn back in
      (side 1: it bows east of its junctions; -1: west) */
   const rung=(a,b,side)=>mlBends([N[a],[N[a][0],N[a][1]+40,40,side],[N[b][0],N[b][1]-40,40,side],N[b]]).slice(1,-1);
   /* THE DIRT LOOP, clockwise from its top junction: west along the north side (the Woods Esses; the Drop: two hairpins
      down the valley's first step), the Lake Sweep round the Lake's north and west shore, the Lakeside Straight past the
      Paddock, and back up the south side (the Staircase: four tight hairpins) */
-  const drop=mlBends([A(900,-190)].concat(mlStack(900-3072,-190,-300,-90,24,1,2,14,80),[A(1290,-270)]));
-  const stair=mlBends([A(905,300)].concat(mlStack(905-3072,300,110,300,17,1,4,8,60),[A(1300,255)]));
+  const drop=mlBends([A(830,-208),A(900,-190).concat([32])].concat(mlStack(900-3072,-190,-300,-90,24,1,2,14,80),[A(1290,-270).concat([45]),A(1380,-266).concat([90]),A(1470,-285)]));
+  const stair=mlBends([A(880,300),A(940,300).concat([22])].concat(mlStack(905-3072,300,110,300,17,1,4,8,60),[A(1300,255).concat([60]),A(1400,275).concat([90]),A(1540,225)]));
   road('Dirt Loop',0,3.6,'N1','S1',[].concat(
-    [A(1890,-262),A(1750,-300),A(1610,-245),A(1470,-285),A(1370,-265)],rev(drop),
-    mlBends([A(800,-215),[ML_LAKE.u,ML_LAKE.v,300,-1],[ML_LAKE.u+60,ML_LAKE.v+300],A(880,300)]),stair,
-    [A(1400,275),A(1540,225),A(1680,290),A(1820,255),A(1920,262)]),1);
+    [A(1890,-262),A(1750,-300),A(1610,-245)],rev(drop),
+    mlBends([A(770,-222),[ML_LAKE.u,ML_LAKE.v,300,-1],[ML_LAKE.u+60,ML_LAKE.v+300],A(820,300)]),stair,
+    [A(1680,290),A(1820,255),A(1920,262)]),1);
   road('Dirt Loop: Top Straight',0,3.6,'N1','S1',rung('N1','S1',1),1);
   /* the links from the dirt loop to the gravel loop */
   road('Lower Link North',1,4,'N1','N2',[[-992,N.N1[1]]],12);road('Lower Link South',1,4,'S1','S2',[[-992,N.S1[1]]],12);
   /* THE GRAVEL LOOP, clockwise: its Bottom Straight, east up the north side (the Switchbacks up the second step, the
-     Meadow Esses), its Top Straight, back down the south side (the Long Esses, the Tumble: two wide hairpins) */
+     Meadow Esses), its Top Straight, back down the south side (the Long Esses, the Tumble: three wide hairpins) */
   road('Gravel Loop: Bottom Straight',1,4,'N2','S2',rung('N2','S2',-1),2);
-  road('Gravel Loop North',1,4,'N2','N3',[].concat([A(2250,-250)],
-    mlBends([A(2330,-215)].concat(mlStack(2330-3072,-215,-310,-95,26,1,2,17.5,80),[A(2760,-285)])),
-    [A(2900,-300),A(3040,-235),A(3180,-285),A(3320,-325),A(3460,-275),A(3600,-240),A(3730,-262)]),2);
-  road('Gravel Loop South',1,4,'S2','S3',[].concat([A(2250,285)],
-    mlBends([A(2330,240)].concat(mlStack(2330-3072,240,115,330,38,1,2,17.5,110),[A(2780,290)])),
-    [A(2920,305),A(3060,250),A(3200,195),A(3340,245),A(3480,300),A(3620,262),A(3740,266)]),2);
+  road('Gravel Loop North',1,4,'N2','N3',[].concat(
+    mlBends([A(2250,-250),A(2330,-215).concat([40])].concat(mlStack(2330-3072,-215,-310,-95,26,1,2,16,80),[A(2760,-285).concat([50]),A(2900,-300).concat([90]),A(3040,-235)])),
+    [A(3180,-285),A(3320,-325),A(3460,-275),A(3600,-240),A(3730,-262)]),2);
+  road('Gravel Loop South',1,4,'S2','S3',[].concat(
+    mlBends([A(2250,285),A(2330,240).concat([40])].concat(mlStack(2330-3072,240,115,330,34,1,3,13,100),[A(2780,290).concat([50]),A(2920,305).concat([90]),A(3060,250)])),
+    [A(3200,195),A(3340,245),A(3480,300),A(3620,262),A(3740,266)]),2);
   road('Gravel Loop: Top Straight',1,4,'N3','S3',rung('N3','S3',1),2);
   /* the links from the gravel loop to the asphalt loop */
   road('Upper Link North',2,4.6,'N3','N4',[[848,N.N3[1]]],23);road('Upper Link South',2,4.6,'S3','S4',[[848,N.S3[1]]],23);
   /* THE ASPHALT LOOP, clockwise: its Bottom Straight at the headwall's foot, the Hairpins (four, up the north side of
      the headwall), the Cirque Sweepers, the Summit Curve over the Pass, the Balcony along the cirque's south side, and
-     the Descent (three wider hairpins down the headwall's south side) */
-  const hair=mlBends([[N.N4[0]+50,N.N4[1]]].concat(mlStack(N.N4[0]+50,-262,-335,-105,21,1,4,19.5,68),[A(4520,-240)]));
-  const desc=mlBends([[N.S4[0]+50,N.S4[1]]].concat(mlStack(N.S4[0]+50,266,400,85,30,-1,3,25,86),[A(4540,215)]));
+     the Descent (four wider hairpins down the headwall's south side) */
+  const hair=mlBends([[N.N4[0]+20,N.N4[1]],[N.N4[0]+75,N.N4[1],34]].concat(mlStack(N.N4[0]+50,-262,-400,-105,21,1,4,21.5,68),[A(4520,-250).concat([45]),A(4620,-262).concat([90]),A(4760,-250)]));
+  const desc=mlBends([[N.S4[0]+20,N.S4[1]],[N.S4[0]+75,N.S4[1],34]].concat(mlStack(N.S4[0]+50,266,360,85,28,-1,4,21,82),[A(4540,225).concat([45]),A(4640,240).concat([90]),A(4760,262)]));
   road('Asphalt Loop: Bottom Straight',2,4.6,'N4','S4',rung('N4','S4',-1),3);
   road('Asphalt Loop',2,4.6,'N4','S4',[].concat(hair,
-    [A(4620,-262),A(4760,-250),A(4900,-205),A(5040,-235),A(5180,-262),A(5310,-250)],
+    [A(4900,-205),A(5040,-235),A(5180,-262),A(5310,-250)],
     mlBends([A(5420,-232),[ML_PASS.u-235,ML_PASS.v,235,1],A(5420,232)]),
-    [A(5310,255),A(5180,225),A(5040,262),A(4900,230),A(4760,262),A(4640,240)],rev(desc)),3);
+    [A(5310,255),A(5180,225),A(5040,262),A(4900,230)],rev(desc)),3);
   return R;})();
 /* each road's heights: the land along it evened out over 100 m, pinned to its junctions' heights at its ends (level for
-   24 m there), never steeper than its kind allows (dirt and gravel 10%, asphalt 9%), and nearly level round a tight bend */
+   24 m there), never steeper than its kind allows (dirt and gravel 10%, asphalt 9.5%), and half that round a tight bend */
 const ML_NODEY={};
 function mlNodeY(k){if(ML_NODEY[k]!==undefined)return ML_NODEY[k];const p=ML_NODES[k];let a=0,n=0;for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){a+=mlLandH(p[0]+i*12,p[1]+j*12);n++;}return ML_NODEY[k]=a/n;}
 function mlRoadY(R){if(R.y)return R.y;const P=R.pts,n=P.length,raw=new Float64Array(n),y=new Float64Array(n),L=P[n-1][2];
@@ -188,10 +201,10 @@ function mlRoadY(R){if(R.y)return R.y;const P=R.pts,n=P.length,raw=new Float64Ar
   const ya=mlNodeY(R.a),yb=mlNodeY(R.b),ea=ya-y[0],eb=yb-y[n-1];
   for(let i=0;i<n;i++){const s=P[i][2],t=s/L;y[i]+=ea*(1-t)+eb*t;const ka=sst(60,24,s),kb=sst(60,24,L-s);y[i]=y[i]*(1-ka)*(1-kb)+ya*ka*(1-kb)+yb*kb;}
   /* (how tight the road bends at each point: the grade it may have there) */
-  const G=new Float64Array(n),G0=R.kind===2?.09:.10;R.rad=new Float64Array(n);
+  const G=new Float64Array(n),G0=R.kind===2?.095:.10;R.rad=new Float64Array(n);
   for(let i=0;i<n;i++){const a=P[Math.max(0,i-3)],b=P[i],c=P[Math.min(n-1,i+3)],x1=b[0]-a[0],z1=b[1]-a[1],x2=c[0]-b[0],z2=c[1]-b[1],
       cr=Math.abs(x1*z2-z1*x2),l1=Math.hypot(x1,z1),l2=Math.hypot(x2,z2),l3=Math.hypot(c[0]-a[0],c[1]-a[1]),r=cr<1e-6?9999:l1*l2*l3/(2*cr);
-    R.rad[i]=r;G[i]=G0*(.35+.65*sst(22,60,r));}
+    R.rad[i]=r;G[i]=G0*(.5+.5*sst(18,45,r));}
   for(let p=0;p<60;p++){
     for(let i=1;i<n-1;i++){const g=Math.min(G[i],G[i-1])*(P[i][2]-P[i-1][2]);y[i]=Math.min(Math.max(y[i],y[i-1]-g),y[i-1]+g);}
     for(let i=n-2;i>0;i--){const g=Math.min(G[i],G[i+1])*(P[i+1][2]-P[i][2]);y[i]=Math.min(Math.max(y[i],y[i+1]-g),y[i+1]+g);}}
