@@ -59,6 +59,14 @@ vec3 mlGrass(vec2 wp,float moist,float pa){
   if(g<.998)st=mlG(st,T_GRASS,wp)*vec3(.95,.99,1.08);
   if(g>.002)gr=photoMix(gr,mlT(T_BOG,wp),TEXINFO[T_BOG].rgb)*mix(vec3(.86,1.,.9),vec3(1.08,1.04,.74),smoothstep(.3,.8,vn(wp*.31+5.)));
   return mix(st,gr,g);}
+/* (The Mountain) THE HIGH GROUND. W is how high the ground is over the Lake (m). Above the trees (from about 500 ft)
+   the ground goes to grey stone, its light and dark kept, the bare ground most (bare: how much of it is not turf); snow
+   lies in patches from about 1,050 ft (the Pass has patches beside the road) and covers the ground from 1,400 up */
+vec3 mlAlp(vec3 c,vec2 wp,float W,float bare){
+  float a=smoothstep(150.,225.,W);if(a<.004)return c;
+  float l=dot(c,vec3(.34,.42,.24));c=mix(c,vec3(l)*vec3(1.17,1.18,1.24),a*(.3+.7*bare));
+  float sn=smoothstep(322.,430.,W+44.*(vn(wp*.017+3.)-.5)+18.*(vn(wp*.11)-.5));
+  return mix(c,vec3(.8,.83,.9),sn*.94);}
 /* the woods' floor: leaf litter (warm brown, darker damp, the mud picture's twigs and bits as its grain), lighter
    dry leaves here and there, moss in soft patches where it's damp. No hard-edged blotches: they read as camouflage */
 vec3 mlWoods(vec2 wp,float moist){
@@ -100,6 +108,7 @@ vec3 mlWoods(vec2 wp,float moist){
         vec3 cT=vec3(0.);
         if(cv>.004){vec3 cG=vec3(0.),cW=vec3(0.);if(wg>.004)cG=mlGrass(wp,moist,n1);if(wwd>.004)cW=mlWoods(wp,moist);cT=(cG*wg+cW*wwd)/max(cov,1e-3);}
         alb=mix(cSo,cT,cv);
+        alb=mlAlp(alb,wp,vP.y,1.-cv);
         /* (The Mountain) THE ROADS. s1.g is not silt on this map: it is how near the road's middle is (1 at it, 0 at
            12.75 m and beyond), so an edge is sharp between the world's 2.56 m dots. What a road is made of is where it
            is (src/ml-world.js mlRoadKind). Dirt is the soil itself, packed and a little paler. Gravel: stones of every
@@ -188,6 +197,10 @@ vec3 mlWoods(vec2 wp,float moist){
         if(!(uMLp.w>.5&&max(abs(vP.x-uMLp.x),abs(vP.z-uMLp.y))<uMLp.z*.985)){float wsh=smoothstep(0.,.035,wtab);
           if(wsh>0.){alb=mix(alb,mix(vec3(.105,.076,.046),vec3(.135,.096,.054),smoothstep(0.,.14,wtab)),wsh);spec=mix(spec,.2,wsh);shin=mix(shin,420.,wsh*wsh);
             if(wsh>.5)ssr=.5;N=normalize(mix(N,vec3(0.,1.,0.),wsh));gG*=1.-wsh;mlSpec=mix(mlSpec,1.,wsh);}}}
+#endif
+#if !defined(PROBE)&&defined(MLSOIL)
+      /* (The Mountain) the country beyond the strip is high ground too: the same stone and snow on it */
+      if(!mlIn)alb=mlAlp(alb,vP.xz,vP.y,.7);
 #endif
 //@@ water
 #if !defined(PROBE)&&defined(MLSOIL)

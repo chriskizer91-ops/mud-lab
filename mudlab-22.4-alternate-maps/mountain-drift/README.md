@@ -1,0 +1,101 @@
+# Mud Lab 22.4, alternate map 3: The Mountain (working title)
+
+The same game as Mud Lab 22.4 on a mountain: a forest valley with a lake at its foot, rising 1,100 ft to an alpine pass,
+with three race loops on it, one of dirt, one of gravel and one of asphalt, that join into one. His words (Dec 1):
+"an Alpine pass crossed with a forest pass", "three different race tracks on this map. But in a way that all three race
+tracks can become one race track", "asphalt dirt and gravel roads", the cars and the driving the same as the other
+levels, "the difference is the surface you're driving on", drift "auto switches to that mode when you switch to this
+level".
+
+**No numbered build yet.** The first one will be `builds/mountain-drift-1.html`. `docs/shots/map-2-plan.png` is the plan
+of the land and the roads; `docs/shots/first-look-*.png` are from the test browser.
+
+## The strip, west to east
+
+6,144 m (3.8 miles) by 1,536 m (0.95 mile), the same size as Rimrock Run's and the other way up: low in the west, high
+in the east. Heights are over the Lake's water.
+
+| Place | Height | What it is |
+| --- | --- | --- |
+| The Lake, the Paddock | 0 to 40 ft | A forest lake at the valley's foot. The Paddock is a level pad beside the Lakeside Straight: where you start, where the other vehicles stand. |
+| The Lower Woods | 40 to 250 ft | Deep forest, the valley's first step. **The Dirt Loop.** |
+| The Upper Woods, the High Meadow | 250 to 520 ft | Pines thinning to the tree line, the second step, a meadow. **The Gravel Loop.** |
+| The Headwall | 520 to 860 ft | The valley's head wall. The Hairpins go up its north half, the Descent comes down its south half, the Stream falls between them. |
+| The Cirque, the Tarn | 860 to 920 ft | A wide bowl above the trees with a small cold lake in it. |
+| The Pass | 1,075 ft | The saddle at the valley's head, peaks either side. **The Asphalt Loop** runs from the headwall's foot over it and back. |
+| The Stream | | From the Tarn down the valley's middle to the Lake: a stair of pools (Rimrock Run's Cold Creek, laid on this land). |
+
+## The roads: a ladder
+
+Three loops one after another up the valley, each a closed lap of one surface. Each loop is a long way round and a
+straight across the valley that closes it (a rung). A short link on each side of the valley joins a loop to the next.
+
+| Race | Miles | How it goes |
+| --- | --- | --- |
+| Dirt Loop | 3.6 | The High Line and the Drop (two hairpins) down the north side, the Lake Sweep, the Lakeside Straight past the Paddock, the Staircase (four tight hairpins), its Top Straight |
+| Gravel Loop | 3.5 | Its Bottom Straight, the Switchbacks (two hairpins) and the Meadow Esses up the north side, its Top Straight, the Tumble (three wide hairpins) down the south side |
+| Asphalt Loop | 4.2 | Its Bottom Straight, the Hairpins (four, 21 m), the Cirque Sweepers, the Summit Curve over the Pass, the Descent (four wider ones, 28 m) |
+| Dirt + Gravel | 6.6 | Both loops as one lap, the two rungs between them left out |
+| Gravel + Asphalt | 7.2 | The same, higher up |
+| All three | 10.2 | The outside of the whole ladder |
+
+Each also runs the other way: twelve races. **The races themselves are not built yet**: the roads are.
+
+What a road is made of is where it is (`mlRoadKind` in `src/ml-world.js`): dirt west of the lower links' middle, asphalt
+east of the upper links' middle, gravel between.
+
+| Surface | Under a tyre | Painted |
+| --- | --- | --- |
+| Dirt | Mud Lab's own soil, packed: it ruts, digs and throws clods as Mud Lab's ground does | The soil, a little paler |
+| Gravel | A bed of stone on hard ground: hardly sinks (2 cm at most), a spinning tyre scratches a groove and throws stones and dust | Stones of every size, two darker wheel tracks, looser pale edges |
+| Asphalt | Sealed: nothing sinks, digs, throws or sticks | Dark, fine grained, a white line along each edge |
+
+The grip on each is the engine's own for that surface and that tyre (its `TREAD_MU` table): nothing of the physics is
+changed. On dirt the soil's own grip multiplies it, as everywhere in Mud Lab.
+
+## How the roads were laid (`src/ml-world.js`)
+
+- The land is a trough a glacier would cut: a flat floor 500 m wide (a wide bowl from the headwall up) between steep
+  sides, rising in basins and steps.
+- Every hairpin stack is fitted to the land (`mlStack`): each hairpin is set where the land is as high as the road
+  will be when it gets there, so the road lies on the land all the way up a step.
+- A road's heights are the land's along it, evened out, pinned at the junctions, never steeper than 10% (asphalt
+  9.5%), half that round a tight bend (`mlRoadY`). Beside the road the ground is cut or filled to meet it over 16 m.
+- `node tools/probe.js` prints every road's length, climb, steepest 40 m, tightest bend, deepest cut and highest fill,
+  any two stretches of road closer than 44 m, and the six laps' lengths.
+
+Measured now: no road steeper than 10.2% over 40 m; the tightest bends are the Staircase's (16 m) and the Hairpins'
+(20 m); the deepest cut is 12 m (the Hairpins) and the highest fill 13 m (the Descent); the roads are 18.8 km in all.
+
+## What is Mud Lab 22.4's and what is new
+
+The code is Rimrock Run's copy of Mud Lab 22.4 (the strip, the far view, the fine ground kept as heights over the
+coarse ground), with these changes:
+
+- `ml-world.js`: the new land, the roads (`mlBends`, `mlFit`, `mlStack`, `ML_ROADS`, `mlRoadY`, `mlNear2`), the Lake,
+  the Tarn, the Stream, the Paddock. In the picture's second texture the silt's place carries how near the road's
+  middle is (the soil itself keeps its silt).
+- `ml-soil.js`: the roads under a tyre (`mlRoad`, `ML_ROADSOIL`): the surface the engine is told, gravel's and
+  asphalt's own numbers in place of the soil's, no stamping or throwing on asphalt; the roads' colours on the map.
+- `ml-look.glsl`: the roads painted (sharp edges from the distance to the road's middle); the high ground (`mlAlp`:
+  grey stone above the trees, snow from about 1,050 ft).
+- `ml-menu.js`: this map's THINGS TO DO. `ml-ui.js`: the title. `build.py`: its own name and saves
+  (`mountaindrift:`), the start at the Paddock.
+- Not here yet: the nine vehicles, drift mode and the Plus button (being built in a working copy), the new Beacon,
+  the races.
+
+## Building and checking
+
+```
+python3 src/build.py mountain-drift-1                        # from this folder; each build its own name
+python3 ../tools/world/syntax.py builds/mountain-drift-1.html # every script of the page parses
+node tools/probe.js                                           # the roads' numbers
+node tools/map.js out.rgb 3 && node tools/probe.js roads.json && python tools/mappng.py out.rgb roads.json plan.png   # the plan's picture
+python tools/run.py file://$PWD/builds/mountain-drift-1.html TAG l "start;wait:8;place:888_0_1.57;wait:8;shot:asphalt;drive:.6_0_0_3"
+```
+
+`tools/run.py` is `../tools/test/ml-run.py` with a longer wait for a picture. The Python is one with Playwright and
+Pillow in it (this session's: `/home/user/tools/bl/bin/python`). The test browser draws with software graphics: its
+pictures are right, its speeds are not a laptop's, and the far land takes minutes to come in.
+
+See `docs/CHANGELOG.md` for what was measured.
