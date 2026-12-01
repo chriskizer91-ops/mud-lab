@@ -1,4 +1,4 @@
-"""MUD LAB 22.4, ALTERNATE MAPS, RIMROCK RUN: this folder's page. Everything technical is Mud Lab 22.4's: the frozen engine
+"""MUD LAB 22.4, ALTERNATE MAPS, THE MOUNTAIN (working title): this folder's page. Everything technical is Mud Lab 22.4's: the frozen engine
 (../../base/engine-salt-and-sand.html), the two SUVs' play models and his ground pictures (../../base), and Mud Lab's own code
 as it stood at 22.4, copied into this folder's src/ and changed only where the new map and the two new vehicles need
 it (README). The map is src/ml-world.js. The Group B's model is the alternate maps' own (../base).
@@ -6,7 +6,7 @@ Exact text swaps, each must match exactly as many times as said, so a changed en
 usage: python3 src/build.py [out-name]   (from this folder; writes builds/<out-name>.html: give the next build its own
 name, an older build is never written over)"""
 import sys, os, json, re
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TOP = os.path.dirname(HERE); R = os.path.dirname(TOP); NAME = sys.argv[1] if len(sys.argv) > 1 else 'rimrock-run-1'
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); TOP = os.path.dirname(HERE); R = os.path.dirname(TOP); NAME = sys.argv[1] if len(sys.argv) > 1 else 'mountain-drift-1'
 # (a file is this map's if it has one, else the alternate maps' shared one (../base: the Group B's model), else Mud Lab's own)
 def path(p):
     for d in (HERE, TOP, R):
@@ -19,8 +19,8 @@ def swap(old, new, n=1):
     global s
     c = s.count(old); assert c == n, f'expected {n} of: {old[:100]!r}, found {c}'; s = s.replace(old, new)
 # ---------- ITS OWN NAME, ITS OWN SAVES, ITS FRONT DOOR (src/ml-ui.js) ----------
-swap('<title>Redline County: Salt &amp; Sand (Studio 2)</title>', '<title>Mud Lab: Rimrock Run</title>')
-swap("localStorage.getItem('sas:'+k)", "localStorage.getItem('rimrockrun:'+k)"); swap("localStorage.setItem('sas:'+k,", "localStorage.setItem('rimrockrun:'+k,"); swap("localStorage.removeItem('sas:'+k)", "localStorage.removeItem('rimrockrun:'+k)")
+swap('<title>Redline County: Salt &amp; Sand (Studio 2)</title>', '<title>Mud Lab: The Mountain</title>')
+swap("localStorage.getItem('sas:'+k)", "localStorage.getItem('mountaindrift:'+k)"); swap("localStorage.setItem('sas:'+k,", "localStorage.setItem('mountaindrift:'+k,"); swap("localStorage.removeItem('sas:'+k)", "localStorage.removeItem('mountaindrift:'+k)")
 swap("const word='REDLINE COUNTY',", "const word='MUD LAB',")
 swap("L.hidden=true;openMenu(true);dybStart();sasBoot();", "L.hidden=true;openMenu(true);dybStart();sasBoot();mlTitle();")
 # the driving screen, less crowded (his rule): no nitrous or exhaust-bang lights in the HUD's row
@@ -111,7 +111,7 @@ swap("if(x1>OL.bb[0]&&x0<OL.bb[2]&&z1>OL.bb[1]&&z0<OL.bb[3])loopStatic(", "if(!M
 swap("  townTrees(x0,z0,x1,z1,inC,addTree);\n  {const G=6.2,n=Math.floor(CH/G),cr={};", "  if(!ML)townTrees(x0,z0,x1,z1,inC,addTree);\n  if(!(ML&&Math.abs(x0+CH/2-ML_A.x-ML_A.cu)<ML_A.hx+ML_A.m-CH/2&&Math.abs(z0+CH/2-ML_A.z-ML_A.cv)<ML_A.hz+ML_A.m-CH/2)){const G=6.2,n=Math.floor(CH/G),cr={};")
 swap("return {L,HALF,CH,FT,ROAD_END,", "return {mlA:ML_A,mlE:ML_E,mlLayerRows,mlX:ML_X,mlZone,mlBaseH,mlMat,mlLevel,mlCore,mlPlace,mlPlaces:ML_PLACES,mlTrails:ML_TRAILS,mlPits:ML_PITS,mlHoles:ML_HOLES,mlTrees,mlBog:ML_BOG,mlClimb:ML_CLIMB,mlClimbY,mlClimbS,mlHills,L,HALF,CH,FT,ROAD_END,")
 swap("if(DYB.dunes)return Math.abs(z)<6?'Highway 40'", "if(WG.mlA)return WG.mlPlace(x-WG.mlA.x,z-WG.mlA.z);if(DYB.dunes)return Math.abs(z)<6?'Highway 40'")
-swap("const HOME=[0,1.9,0];", "const HOME=[WG.mlA.x+2414,WG.mlA.z+330,Math.PI];")
+swap("const HOME=[0,1.9,0];", "const HOME=[WG.mlA.x+WG.mlPits.u-40,WG.mlA.z+WG.mlPits.v,0];")
 swap("  if(x1>COURSE.x0-60&&z0<60&&z1>-60){\n    const C=COURSE,sign=", "  if(!ML&&x1>COURSE.x0-60&&z0<60&&z1>-60){\n    const C=COURSE,sign=")
 swap("{const S=SLALOM;if(x1>S.x-40&&x0<S.x+S.n*S.sp+40", "{const S=SLALOM;if(!ML&&x1>S.x-40&&x0<S.x+S.n*S.sp+40")
 swap("function addTree(x,z,v,sc){const y=sample(x,z,CRo).h;", "function addTree(x,z,v,sc,raw){if(!raw&&ML&&Math.abs(x-ML_A.x-ML_A.cu)<ML_A.hx+ML_A.m+4&&Math.abs(z-ML_A.z-ML_A.cv)<ML_A.hz+ML_A.m+4)return;const y=sample(x,z,CRo).h;")

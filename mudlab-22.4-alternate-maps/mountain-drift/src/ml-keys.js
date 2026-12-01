@@ -7,7 +7,7 @@
    Now Mud Lab's four are in the same table (grip, hook, swap, rake), nothing shares a key, and MENU > KEYS on the open
    map lists every one: click a row, press the key you want. A key that was another row's is taken from it (and that
    row gets the key this one had, if it would be left with none). The choices are kept in the browser
-   ('rimrockrun:keys'); RESET ALL KEYS puts back the keys below. The legend in the pause menu follows the table.
+   ('mountaindrift:keys'); RESET ALL KEYS puts back the keys below. The legend in the pause menu follows the table.
    --------------------------------------------------------------------------------------------------------------------- */
 KEYS.grip=['Semicolon'];KEYS.hook=['KeyU'];KEYS.swap=['Enter','NumpadEnter'];KEYS.rake=['Backspace'];
 const MLKB={
@@ -28,9 +28,9 @@ const mlkName=k=>KEYS[k]&&KEYS[k].length?mlkKey(KEYS[k][0]):'';
 const mlkIs=(k,e)=>!!KEYS[k]&&KEYS[k].includes(e.code);
 const mlkLabel=k=>{const r=MLKB.rows.find(q=>q[0]===k);return r?r[1]:'';};
 function mlkSave(){const o={};for(const k of Object.keys(MLKB.def))if(JSON.stringify(KEYS[k])!==JSON.stringify(MLKB.def[k]))o[k]=KEYS[k];
-  try{if(Object.keys(o).length)localStorage.setItem('rimrockrun:keys',JSON.stringify(o));else localStorage.removeItem('rimrockrun:keys');}catch(_){}mlkLegend();}
+  try{if(Object.keys(o).length)localStorage.setItem('mountaindrift:keys',JSON.stringify(o));else localStorage.removeItem('mountaindrift:keys');}catch(_){}mlkLegend();}
 function mlkLoad(){MLKB.def={};for(const k of Object.keys(KEYS))MLKB.def[k]=KEYS[k].slice();
-  try{const o=JSON.parse(localStorage.getItem('rimrockrun:keys')||'{}');for(const k of Object.keys(o))if(KEYS[k]&&Array.isArray(o[k])&&o[k].every(c=>typeof c==='string'))KEYS[k]=o[k].slice(0,4);}catch(_){}}
+  try{const o=JSON.parse(localStorage.getItem('mountaindrift:keys')||'{}');for(const k of Object.keys(o))if(KEYS[k]&&Array.isArray(o[k])&&o[k].every(c=>typeof c==='string'))KEYS[k]=o[k].slice(0,4);}catch(_){}}
 function mlkReset(){for(const k of Object.keys(MLKB.def))KEYS[k]=MLKB.def[k].slice();MLKB.note='ALL KEYS AS THEY CAME';mlkSave();}
 /* a row takes a key: any other row that had it loses it, and takes this row's old key if that leaves it with none */
 function mlkSet(k,code){

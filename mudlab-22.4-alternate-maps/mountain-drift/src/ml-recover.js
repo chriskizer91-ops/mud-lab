@@ -22,7 +22,7 @@
    after that. MLR.other is the one of them the lines and the buttons are about: the one strapped to you, else the one
    a rescue is for (MLR.pin), else the nearest. Everything that pulls, hooks and seats is as it was, on MLR.other.
    So a SUV sunk in the Sloughs, where no tree is in reach, is pulled out by whichever you fetch: the tractor, say) */
-const MLR={fleet:[],pin:null,mode:(()=>{try{return localStorage.getItem('rimrockrun:play')==='real'?'real':'free';}catch(e){return 'free';}})(),
+const MLR={fleet:[],pin:null,mode:(()=>{try{return localStorage.getItem('mountaindrift:play')==='real'?'real':'free';}catch(e){return 'free';}})(),
   other:null,made:false,live:false,stuck:false,stuckT:0,freeT:0,rescue:-1,note:'',t0:0,can:'',canSaid:'',seatOk:false,
   winch:null,strap:null,pull:null,btn:null,seat:null,mapA:null,mapB:null,clogSaid:false,trees:[],tc:[1e9,1e9],tree:null,treeT:-9,mesh:null,off:false};
 const MLR_STRAP=14,MLR_LINE=30,MLR_WMAX=42300,MLR_WSPD=.45;
@@ -113,7 +113,7 @@ function mlrSeat(want){const t=GAME.car,o=want||MLR.other;if(!t||t.rt||!o||GAME.
   t.mlDirt=GAME.dirt;t.mlStuck=wasStuck;t.mlMove=1;
   spawnCar(o.bi,pose.x,pose.z,pose.yaw);GAME.dirt=d;MLR.fleet=MLR.fleet.filter(q=>q!==o);MLR.fleet.push(t);MLR.other=t;if(MLR.pin===o)MLR.pin=null;
   /* (the one you left: its engine off; the one you're in now: running) */
-  {const n=GAME.car.pt;if(n.st==='off'){n.st='run';n.we=n.e.idle*TAU/60;}t.pt.st='off';}MLSV.pick=k;try{localStorage.setItem('rimrockrun:suv',k);}catch(e){}
+  {const n=GAME.car.pt;if(n.st==='off'){n.st='run';n.we=n.e.idle*TAU/60;}t.pt.st='off';}MLSV.pick=k;try{localStorage.setItem('mountaindrift:suv',k);}catch(e){}
   if(S){const a=S.a;S.a=S.b;S.b=a;}
   MLR.stuck=false;MLR.stuckT=0;MLR.rescue=GAME.time+(wasStuck||S?240:0);MLR.tree=null;APP.bigMap=false;MLV.quiet=APP.t+4;say('THE '+ML_SUV_NAME[k],1.6);return true;}
 /* which ends of the two are nearest each other, and how far apart */
@@ -131,7 +131,7 @@ function mlrBring(want){const t=GAME.car,o=want||MLR.other;if(!t||t.rt||!o)retur
 /* Real: a tow home to the Pits (a place there clear of the others; they stay where they are) */
 function mlrHome(){const t=GAME.car;if(!t||t.rt)return false;mlrUnhook();let s={x:HOME[0],z:HOME[1]};
   for(let n=0;n<8&&MLR.fleet.some(q=>Math.hypot(q.p[0]-s.x,q.p[2]-s.z)<7);n++)s={x:HOME[0]-10*(n+1),z:HOME[1]};
-  placeCar(s.x,s.z,HOME[2]);MLR.stuck=false;MLR.stuckT=0;MLR.rescue=-1;MLR.pin=null;APP.bigMap=false;MLR.note='TOWED HOME TO RIVER CAMP';return true;}
+  placeCar(s.x,s.z,HOME[2]);MLR.stuck=false;MLR.stuckT=0;MLR.rescue=-1;MLR.pin=null;APP.bigMap=false;MLR.note='TOWED HOME TO THE PADDOCK';return true;}
 /* ---------- the trees a winch line can reach ---------- */
 function mlrTrees(x,z){if(Math.hypot(x-MLR.tc[0],z-MLR.tc[1])<8)return MLR.trees;MLR.tc=[x,z];const L=MLR.trees=[];
   try{WG.mlTrees(x-44,z-44,x+44,z+44,(tx,tz)=>{L.push(tx,tz);});}catch(e){}return L;}
@@ -263,10 +263,10 @@ function mlrMap(){mlrAirBtn();const t=GAME.car,o=MLR.other;let b=MLR.mapA;const 
    the tyre sinks less and grips soft or slick ground better (src/ml-soil.js), and drags a little on firm ground.
    On the map, TYRES: steps through them, stopped. Road pressure is the SUV exactly as it always drove ---------- */
 const ML_AIRS=[{name:'ROAD',psi:35,kL:1,kW:1,g:0,rr:0},{name:'TRAIL',psi:20,kL:1.25,kW:1.04,g:.1,rr:.012},{name:'SOFT',psi:12,kL:1.5,kW:1.08,g:.18,rr:.03}];
-function mlrAirGet(k){try{const i=+localStorage.getItem('rimrockrun:air:'+k);return i===1||i===2?i:0;}catch(e){return 0;}}
+function mlrAirGet(k){try{const i=+localStorage.getItem('mountaindrift:air:'+k);return i===1||i===2?i:0;}catch(e){return 0;}}
 function mlrAirSet(v,i){v.mlAirI=i;v.mlAir=i?ML_AIRS[i]:null;}
 function mlrAirNext(){const t=GAME.car;if(!t||t.rt)return;if(t.speed>1.5){say('STOP FIRST',1.4);return;}
-  const i=((t.mlAirI||0)+1)%3,A=ML_AIRS[i];mlrAirSet(t,i);try{localStorage.setItem('rimrockrun:air:'+mlSuvKind(t),i);}catch(e){}
+  const i=((t.mlAirI||0)+1)%3,A=ML_AIRS[i];mlrAirSet(t,i);try{localStorage.setItem('mountaindrift:air:'+mlSuvKind(t),i);}catch(e){}
   say(i?'TYRES AT '+A.psi+' PSI: A LONGER FOOTPRINT, LESS SINKING':'TYRES BACK AT '+A.psi+' PSI',2.6);}
 function mlrAirBtn(){const t=GAME.car;let b=MLR.mapB;const show=APP.bigMap&&GAME.state==='drive'&&t&&!t.rt;
   if(!b){if(!show)return;b=MLR.mapB=document.createElement('button');b.type='button';b.id='mlAir';
@@ -279,7 +279,7 @@ function mlrTitle(root){const row=root.querySelector('#mlPick');if(!row)return;
   const note=document.createElement('div');note.id='mlPlayNote';row.parentNode.insertBefore(note,row.nextSibling);
   const paint=()=>{for(const x of row.children)if(x.dataset.m)x.classList.toggle('on',x.dataset.m===MLR.mode);
     note.textContent=(MLR.mode==='real'?'Real: no jumps. Bogged means rock it out, winch to a tree, fetch one of the others and strap it out, or a tow home.':'Free play: jump anywhere on the map. Bogged, RESET sets you on firm ground. The winch and the strap are there too.')+' Tap an SUV again for bigger tyres.';};
-  row.addEventListener('click',e=>{const m=e.target&&e.target.dataset&&e.target.dataset.m;if(m){MLR.mode=m;try{localStorage.setItem('rimrockrun:play',m);}catch(_){}}paint();});paint();
+  row.addEventListener('click',e=>{const m=e.target&&e.target.dataset&&e.target.dataset.m;if(m){MLR.mode=m;try{localStorage.setItem('mountaindrift:play',m);}catch(_){}}paint();});paint();
   const st=document.createElement('style');st.textContent='#mlPick .gap{display:inline-block;width:14px}#mlPlayNote{font:12px system-ui,sans-serif;opacity:.85;margin:-6px auto 12px;max-width:520px;min-height:30px;text-shadow:0 1px 6px rgba(0,0,0,.6)}';document.head.appendChild(st);}
 /* ---------- drawn: the other SUV where it stands (its coarse copy past 45 m), its shadow near you, the lines ---------- */
 function mlrMesh(rgb){const pos=[],nrm=[],col=[],mat=[],idx=[],uv=[];

@@ -952,10 +952,10 @@ function mlStats(){if(!MLS.ready)return {ready:false};let mn=0,mx=0,ch=0,pr=0,br
 
 
 /* ---------- the grip switch: game grip or soil science (G; on the big map, a button) ---------- */
-function mlGripToggle(){MLS.terra=!MLS.terra;try{localStorage.setItem('rimrockrun:terra',MLS.terra?'1':'0');}catch(_){}
+function mlGripToggle(){MLS.terra=!MLS.terra;try{localStorage.setItem('mountaindrift:terra',MLS.terra?'1':'0');}catch(_){}
   say(MLS.terra?'Grip: SOIL SCIENCE':'Grip: GAME',1.8,MLS.terra?PAL.gold:PAL.cyan);if(MLS.gripBtn)MLS.gripBtn.textContent=mlGripLabel();}
 const mlGripLabel=()=>'Grip: '+(MLS.terra?'Soil science':'Game');
-try{MLS.terra=localStorage.getItem('rimrockrun:terra')==='1';}catch(_){}
+try{MLS.terra=localStorage.getItem('mountaindrift:terra')==='1';}catch(_){}
 /* ---------- the map: painted from the world's own ground, everything on it from the start ---------- */
 const MLPM={r:0,g:0,b:0,m(w,R,G,B){this.r+=(R-this.r)*w;this.g+=(G-this.g)*w;this.b+=(B-this.b)*w;}};
 function mlPaintMap(){
@@ -1014,7 +1014,7 @@ function mlBigMap(){
   if(typeof mlvMap==='function')mlvMap(toM);
   const t=GAME.car;{const [a,b]=toM(t.p[0]-A.x,t.p[2]-A.z);if(Math.max(Math.abs(a-x0-size/2),Math.abs(b-y0-size/2))<size/2)mapArrow(a,b,1.3);}
   hFrame(x0-2,y0-2,size+4,size+4,pack(255,255,255,70));
-  otxt3(V.whole?'RIMROCK RUN  ALL OF IT: 20,000 FT':'RIMROCK RUN  5,300 FT OF ITS 20,000',x0+3,y0+3,PAL.ink);otxt3(GAME.touch?'TAP TO CLOSE':mlkName('map')+' TO CLOSE',x0+3,y0+size-8,PAL.dim);
+  otxt3(V.whole?'THE MOUNTAIN  ALL OF IT: 20,000 FT':'THE MOUNTAIN  5,300 FT OF ITS 20,000',x0+3,y0+3,PAL.ink);otxt3(GAME.touch?'TAP TO CLOSE':mlkName('map')+' TO CLOSE',x0+3,y0+size-8,PAL.dim);
   otxt3((MLS.terra?'GRIP: SOIL SCIENCE':'GRIP: GAME')+(GAME.touch?'':'  ('+mlkName('grip')+')'),x0+size-3,y0+size-8,MLS.terra?PAL.gold:PAL.cyan,1,'r');
   /* (on a phone, the switch for the grip under the map) */
   if(GAME.touch){let b=MLS.gripBtn;if(!b){b=MLS.gripBtn=document.createElement('button');b.type='button';b.id='mlGrip';

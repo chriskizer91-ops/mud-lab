@@ -11,7 +11,7 @@
      and your peak, in pounds and as a share of the vehicle's weight (drawbar pull: the number engineers use for
      traction). For the tests the same line can be tied anywhere (mlbPullAt), so every soil can be given its number.
    ===================================================================================== */
-const MLB={run:null,cool:false,best:(()=>{try{return JSON.parse(localStorage.getItem('rimrockrun:bog')||'{}')||{};}catch(e){return {};}})(),mesh:null,last:null};
+const MLB={run:null,cool:false,best:(()=>{try{return JSON.parse(localStorage.getItem('mountaindrift:bog')||'{}')||{};}catch(e){return {};}})(),mesh:null,last:null};
 const MLB_POST=()=>{const A=WG.mlA,B=WG.mlBog;return {x:A.x+B.u0-40,z:A.z+B.lanes[B.lanes.length-1].v+B.hw+12};};
 const mlbFt=m=>Math.round(m*3.281);
 /* (a vehicle's best in a lane: lane's number, then the vehicle) */
@@ -25,7 +25,7 @@ function mlbTick(t,dt){const B=WG.mlBog;if(!B||t.rt)return;const A=WG.mlA,H=mlrH
   const R=MLB.run,L=B.lanes[R.q],dw=Math.abs(t.p[2]-(A.z+L.v));if(s>R.max)R.max=s;if(t.speed<.3)R.still+=dt;else R.still=0;
   const through=R.max>=len+1;if(!(through||R.still>2||dw>B.hw+2.5||s<-2))return;
   const ft=mlbFt(Math.min(len,R.max)),k=mlSuvKind(t),key=mlbKey(R.q,k),was=MLB.best[key]||0;MLB.run=null;MLB.cool=true;MLB.last={k,q:R.q,ft,mph:R.mph,psi:ML_AIRS[t.mlAirI||0].psi};
-  if(ft>was){MLB.best[key]=ft;try{localStorage.setItem('rimrockrun:bog',JSON.stringify(MLB.best));}catch(e){}}
+  if(ft>was){MLB.best[key]=ft;try{localStorage.setItem('mountaindrift:bog',JSON.stringify(MLB.best));}catch(e){}}
   say((through?'THROUGH THE '+L.name+': ALL ':'THE '+L.name+': ')+ft+' FT, IN AT '+R.mph+' MPH'+(ft>was?(was?'. A NEW BEST (WAS '+was+')':'. YOUR FIRST MARK'):' (BEST '+was+')'),4,through?PAL.gold:undefined);}
 /* ---------- the pull test ---------- */
 function mlbPullCan(t){if(!WG.mlBog||MLR.stuck)return false;const P=MLB_POST(),H=mlrHook(t,-1,MLR_B);return Math.hypot(P.x-H[0],P.z-H[2])<7;}

@@ -7,7 +7,7 @@
    at the line and at 100), and a stake where each SUV got to at its best (remembered). The run ends when you've
    stood still for two seconds, rolled back 8 ft, left the lane, or come over the top.
    ===================================================================================== */
-const MLHC={run:null,cool:false,staged:false,best:(()=>{try{return JSON.parse(localStorage.getItem('rimrockrun:climb')||'{}')||{};}catch(e){return {};}})(),mesh:null,last:null,len:0,posts:null};
+const MLHC={run:null,cool:false,staged:false,best:(()=>{try{return JSON.parse(localStorage.getItem('mountaindrift:climb')||'{}')||{};}catch(e){return {};}})(),mesh:null,last:null,len:0,posts:null};
 const mlhcLen=()=>MLHC.len||(MLHC.len=WG.mlClimbS(WG.mlClimb.X));
 /* (a spot on the lane: x metres up it on the level from its foot, w metres off its middle; it runs north) */
 function mlhcAt(px,pz,o){const C=WG.mlClimb,A=WG.mlA,du=px-(A.x+C.u),dv=pz-(A.z+C.v);o.x=du*C.dx+dv*C.dz;o.w=dv*C.dx-du*C.dz;return o;}
@@ -27,7 +27,7 @@ function mlhcTick(t,dt){const C=WG.mlClimb;if(!C||t.rt)return;const H=mlrHook(t,
   const R=MLHC.run;if(x>R.max)R.max=x;if(t.speed<.3)R.still+=dt;else R.still=0;
   const top=R.max>=C.X+1;if(!(top||R.still>2||dw>C.hw+2.5||x<R.max-2.5))return;
   const ft=mlbFt(WG.mlClimbS(R.max)),k=mlSuvKind(t),was=MLHC.best[k]||0;MLHC.run=null;MLHC.cool=true;MLHC.last={k,ft,psi:ML_AIRS[t.mlAirI||0].psi};
-  if(ft>was){MLHC.best[k]=ft;try{localStorage.setItem('rimrockrun:climb',JSON.stringify(MLHC.best));}catch(e){}}
+  if(ft>was){MLHC.best[k]=ft;try{localStorage.setItem('mountaindrift:climb',JSON.stringify(MLHC.best));}catch(e){}}
   say((top?'UP THE HILL CLIMB: ALL ':'THE HILL CLIMB: ')+ft+' FT'+(ft>was?(was?'. A NEW BEST (WAS '+was+')':'. YOUR FIRST MARK'):' (BEST '+was+')'),4,top?PAL.gold:undefined);}
 /* ---------- drawn: the posts up the lane, the stakes at each SUV's best ---------- */
 function mlhcPostX(ft){const C=WG.mlClimb,s=ft/3.281;let lo=0,hi=C.X;for(let i=0;i<22;i++){const m=(lo+hi)/2;if(WG.mlClimbS(m)<s)lo=m;else hi=m;}return (lo+hi)/2;}

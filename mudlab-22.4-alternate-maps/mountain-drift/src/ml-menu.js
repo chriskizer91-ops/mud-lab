@@ -15,7 +15,7 @@
    A RESCUE stands the other SUV in a puddle on the Field Track: get there, strap it, pull it clear; it times you.
    ===================================================================================== */
 const MLM={btn:null,panel:null,nav:null,gb:null,open:false,page:'main',guide:null,rescue:null,run:null,bank:null,sig:'',
-  best:(()=>{try{return JSON.parse(localStorage.getItem('rimrockrun:runs')||'{}')||{};}catch(e){return {};}})()};
+  best:(()=>{try{return JSON.parse(localStorage.getItem('mountaindrift:runs')||'{}')||{};}catch(e){return {};}})()};
 const mlmClock=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 /* (a spot by the river: s metres down it, b metres across from its middle (under 0: its left, south-east side); the
    way it faces: 0 down the river, 1 across it to the right bank, -1 to the left) */
@@ -24,26 +24,21 @@ function mlmRiverAt(s,b,face){const P=WG.mlX.river;let i=0;while(i<P.length-2&&P
 /* (the first bar of the chain, in the river's middle: where THE BRAIDS sets you down, facing down the river) */
 function mlmBar(){if(MLM.bar)return MLM.bar;const C=WG.mlX.chain,Z={};let best=null,bb=-1;for(let s=C.s0+8;s<C.s0+70;s+=1){const q=mlmRiverAt(s,0,0);WG.mlZone(q.u,q.v,Z);if(Z.bar>bb&&!(Z.wl>Z.h)){bb=Z.bar;best=q;}}
   return MLM.bar=best||mlmRiverAt(C.s0+20,0,0);}
-function mlmDo(){const A=WG.mlA,T=WG.mlTrails,CH=WG.mlX.chain,RD=WG.mlX.roads[0].pts,
-  tr=(n,i,name,brief)=>{const p=T[n].pts,a=p[i],b=p[i+3];return {name,brief,u:a[0],v:a[1],yaw:Math.atan2(-(b[1]-a[1]),b[0]-a[0]),run:{n,i}};},
-  rd=(s,name,brief)=>{let i=0;while(i<RD.length-4&&RD[i][2]<s)i++;const a=RD[i],b=RD[i+3];return {name,brief,u:a[0],v:a[1],yaw:Math.atan2(-(b[1]-a[1]),b[0]-a[0]),exact:true};},
-  sl0=mlmRiverAt(CH.s0+470,0,1),sl=mlmRiverAt(CH.s0+470,-(sl0.hw*1.06+12),1);
-  /* (the places to look at first: his ask, "really good views"; each faces the way the view is) */
-  return [{name:'RIVER CAMP',u:2414,v:330,yaw:Math.PI,exact:true,brief:'RIVER CAMP: THE WHOLE STRIP RISES AHEAD OF YOU, 800 FT IN FOUR MILES, TO THE RIM'},
-    {name:'THE LOOKOUT',u:-1574,v:-260,yaw:0,exact:true,brief:'THE LOOKOUT: 745 FT OVER THE RIVER. ALL OF IT, EAST TO THE BOTTOMS'},
-    {name:'LONE BUTTE',u:-470,v:300,yaw:0,exact:true,brief:'LONE BUTTE: 125 FT OVER THE HIGH BENCH, CLIFFS ALL ROUND'},
-    {name:'THE SHELF',u:-1180,v:-200,yaw:0,brief:'THE SHELF: HALFWAY UP THE WALL'},
-    {name:'LOW BENCH',u:1950,v:-250,yaw:0,brief:'THE LOW BENCH: THE BOTTOMS AND THE RIVER BELOW'},
-    Object.assign({name:'THE BRAIDS',exact:true,brief:'THE BRAIDS: BAR, POOL, BAR, POOL, EACH POOL A LITTLE DEEPER. RUN IT LENGTHWAYS, OR CROSS ANYWHERE'},mlmBar()),
-    {name:'THE SLOUGHS',u:sl.u,v:sl.v,yaw:sl.yaw,brief:'THE SLOUGHS: SOFT DARK BARS ON THE FAR SIDE. NO TREE IN REACH OUT THERE'},
-    {name:'THE OXBOW',u:2414,v:-430,yaw:Math.PI,brief:'THE OXBOW: A CUT-OFF BEND OF THE RIVER. FIRM SAND THIS SIDE, MUCK IN THE MIDDLE'},
-    {name:'COLD CREEK',u:150,v:-96,yaw:Math.PI,brief:'COLD CREEK: A STAIR OF POOLS FROM THE WALL TO THE RIVER'},
-    {name:'THE BREAKS',u:900,v:-380,yaw:Math.PI,brief:'THE BREAKS: BARE CLAY AND RED DIRT, GULLY AFTER GULLY'},
-    rd(10300,'THE GRADE','THE GRADE: UP THE WALL IN TWO LONG LEGS. NEVER STEEPER THAN 9%'),
-    {name:'THE RIM',u:-2400,v:60,yaw:Math.PI,brief:'THE RIM: PINES ON ROLLING GROUND, THE TOP OF IT ALL'},
-    tr(0,2,'EASY TRAIL','EASY: THE BOTTOMS TRACK. KEEP MOVING THROUGH THE PUDDLES'),
-    tr(1,2,'MEDIUM TRAIL','MEDIUM: THE CREEK TRAIL, UP THE BREAKS BESIDE COLD CREEK'),
-    tr(2,2,'HARD TRAIL','HARD: THE RIM TRAIL. A STEADY THROTTLE THROUGH THE PITS, AND DON\'T STOP'),
+function mlmDo(){const R=WG.mlX.roads,P=WG.mlPits,K=WG.mlX.lake,T=WG.mlX.tarn,
+  /* (a spot on a road: the point of it nearest (u, v), facing the way the road is laid, or the other way) */
+  at=(road,u,v,name,brief,back)=>{const RD=R.find(r=>r.name===road).pts;let i=0,bd=1e9;for(let k=0;k<RD.length-4;k++){const d=Math.hypot(RD[k][0]-u,RD[k][1]-v);if(d<bd){bd=d;i=k;}}
+    const a=RD[i],b=RD[i+3];return {name,brief,u:a[0],v:a[1],yaw:Math.atan2(-(b[1]-a[1]),b[0]-a[0])+(back?Math.PI:0),exact:true};};
+  return [{name:'THE PADDOCK',u:P.u-40,v:P.v,yaw:0,exact:true,brief:'THE PADDOCK: BY THE LAKE, AT THE FOOT OF IT ALL. THE DIRT LOOP RUNS PAST'},
+    at('Dirt Loop',P.u,P.v-30,'DIRT LOOP','THE DIRT LOOP: 3.6 MILES THROUGH THE WOODS. THE STAIRCASE IS AHEAD'),
+    at('Dirt Loop',-1800,-215,'THE DROP','THE DROP: TWO HAIRPINS DOWN THE VALLEY\'S FIRST STEP'),
+    at('Gravel Loop North',-850,-240,'GRAVEL LOOP','THE GRAVEL LOOP: 3.4 MILES, UP TO THE TREE LINE AND BACK'),
+    at('Gravel Loop South',-300,210,'THE TUMBLE','THE TUMBLE: TWO WIDE HAIRPINS, DOWNHILL',1),
+    at('Asphalt Loop: Bottom Straight',888,0,'ASPHALT LOOP','THE ASPHALT LOOP: 4 MILES. THE HEADWALL IS ABOVE YOU: UP THE HAIRPINS, OVER THE PASS, DOWN THE DESCENT',1),
+    at('Asphalt Loop',990,-292,'THE HAIRPINS','THE HAIRPINS: FOUR OF THEM, 340 FT UP THE HEADWALL'),
+    at('Asphalt Loop',WG.mlX.pass.u,WG.mlX.pass.v,'THE PASS','THE PASS: 1,100 FT OVER THE LAKE. THE TOP OF IT ALL'),
+    at('Asphalt Loop',1470,180,'THE DESCENT','THE DESCENT: THREE WIDER HAIRPINS BACK DOWN THE HEADWALL'),
+    {name:'THE TARN',u:T.u+T.ru+30,v:T.v,yaw:Math.PI,brief:'THE TARN: A COLD LITTLE LAKE IN THE CIRQUE, ABOVE THE TREES'},
+    {name:'THE LAKE',u:K.u+K.ru+18,v:K.v,yaw:Math.PI,brief:'THE LAKE: A SAND BEACH THIS SIDE'},
     {name:'A RESCUE',rescue:1}];}
 /* (beside each name in the list: this SUV's best there) */
 function mlmMark(E){const t=GAME.car,k=t&&!t.rt?mlSuvKind(t):MLSV.pick;
@@ -67,7 +62,7 @@ function mlmRunTick(t){const R=MLM.run,G=MLM.guide;if(!G||!G.leg){MLM.run=null;r
   if(bd<900)R.i=bi;if(R.t0===null&&t.speed>1)R.t0=GAME.time;
   const j=Math.min(last,R.i+10);G.x=A.x+P[j][0];G.z=A.z+P[j][1];G.togo=R.cum[R.i]+Math.sqrt(bd);G.clock=R.t0===null?0:GAME.time-R.t0;
   if(R.i>=last-3&&bd<400){const s=Math.round(G.clock),key=R.n+':'+mlSuvKind(t),was=MLM.best[key]||0;MLM.run=null;MLM.guide=null;
-    if(!was||s<was){MLM.best[key]=s;try{localStorage.setItem('rimrockrun:runs',JSON.stringify(MLM.best));}catch(e){}}
+    if(!was||s<was){MLM.best[key]=s;try{localStorage.setItem('mountaindrift:runs',JSON.stringify(MLM.best));}catch(e){}}
     say(R.name+' IN '+mlmClock(s)+(!was?'. YOUR FIRST TIME':s<was?'. A NEW BEST (WAS '+mlmClock(was)+')':' (BEST '+mlmClock(was)+')'),6,PAL.gold);}}
 function mlmRescue(){const t=GAME.car,o=t&&!t.rt?(mlrOf('stock')||mlrOf('crawler')||mlrOf('hatchB')||MLR.fleet[0]):null;if(!o){say('THERE IS NOTHING TO RESCUE',2.4);return;}
   MLR.pin=o;MLR.other=o;const Hs=WG.mlHoles.filter(H=>H.tr===0),H=Hs[Math.floor(Math.random()*Hs.length)],A=WG.mlA;if(!H)return;
@@ -80,7 +75,7 @@ function mlmSize(){const t=GAME.car;if(!t||t.rt)return;const k=mlSuvKind(t);
   if(t.speed>1.5){say('STOP FIRST',1.4);return;}
   if(MLR.mode==='real'&&(MLR.stuck||(MLS.wd||0)>.05)){mlmClose();say('TYRE SIZE: ON DRY GROUND ONLY',2.2);return;}
   if(MLR.strap||MLR.winch||MLR.pull)mlrUnhook();
-  MLSV.big[k]=!MLSV.big[k];const i=mlSuvIdx(k);try{localStorage.setItem('rimrockrun:big:'+k,MLSV.big[k]?'1':'0');}catch(e){}
+  MLSV.big[k]=!MLSV.big[k];const i=mlSuvIdx(k);try{localStorage.setItem('mountaindrift:big:'+k,MLSV.big[k]?'1':'0');}catch(e){}
   if(i<0||i===t.bi)return;const d=GAME.dirt;spawnCar(i,t.p[0],t.p[2],mlvYaw(t));GAME.dirt=d;
   {const n=GAME.car.pt;if(n.st==='off'){n.st='run';n.we=n.e.idle*TAU/60;}}MLR.stuck=false;MLR.stuckT=0;MLV.quiet=APP.t+4;
   say('THE '+ML_SUV_NAME[k]+' ON '+ML_TYRE[k][MLSV.big[k]?1:0],2);}
@@ -100,7 +95,7 @@ function mlmTune(id){const t=GAME.car;if(!t||t.rt)return;const k=mlSuvKind(t);
   if(t.speed>1.5){mlmClose();say('STOP FIRST: YOU ARE STILL ROLLING',2.2);return;}
   if(MLR.mode==='real'&&(MLR.stuck||(MLS.wd||0)>.05)){mlmClose();say('A TUNE: ON DRY GROUND ONLY',2.2);return;}
   if(!ML_TUNE[k].some(q=>q.id===id))return;if(MLR.strap||MLR.winch||MLR.pull)mlrUnhook();
-  MLSV.tune[k]=id;const i=mlSuvIdx(k),q=mlTuneHp(k,mlTuneOf(k));try{localStorage.setItem('rimrockrun:tune:'+k,MLSV.tune[k]);}catch(e){}mlmClose();
+  MLSV.tune[k]=id;const i=mlSuvIdx(k),q=mlTuneHp(k,mlTuneOf(k));try{localStorage.setItem('mountaindrift:tune:'+k,MLSV.tune[k]);}catch(e){}mlmClose();
   if(i>=0&&i!==t.bi){const d=GAME.dirt;spawnCar(i,t.p[0],t.p[2],mlvYaw(t));GAME.dirt=d;
     {const n=GAME.car.pt;if(n.st==='off'){n.st='run';n.we=n.e.idle*TAU/60;}}MLR.stuck=false;MLR.stuckT=0;MLV.quiet=APP.t+4;}
   say('THE '+ML_SUV_NAME[k]+', '+q.name+': '+q.hp.toLocaleString('en-US')+' HP',2.6);}
@@ -116,7 +111,7 @@ const MLJ_BRIEF={'CREEK GAP':'CREEK GAP: 55 MPH CLEARS BIG CREEK. EITHER WAY, EI
   'RIVER JUMP':'RIVER JUMP: 83 MPH AT THE RAMP, 88 COMING BACK. THE STOCK SUV NEEDS THE WHOLE RUN-UP',
   'LAKE JUMP':'LAKE JUMP: 70 MPH LANDS ON THE ISLAND. WADE BACK ALONG THE SAND BAR',
   'BIG AIR':'BIG AIR: NO GAP. THE FASTER YOU GO, THE FURTHER YOU FLY'};
-const MLJ={a:null,land:null,on:null,last:null,Z:{},car:null,px:0,pz:0,downT:-9,best:(()=>{try{return JSON.parse(localStorage.getItem('rimrockrun:jumps')||'{}')||{};}catch(e){return {};}})()};
+const MLJ={a:null,land:null,on:null,last:null,Z:{},car:null,px:0,pz:0,downT:-9,best:(()=>{try{return JSON.parse(localStorage.getItem('mountaindrift:jumps')||'{}')||{};}catch(e){return {};}})()};
 function mljTick(t,dt){if(!t||t.rt||!WG.mlX||!WG.mlX.jumps){MLJ.a=null;MLJ.land=null;return;}
   const A=WG.mlA,u=t.p[0]-A.x,v=t.p[2]-A.z,on=t.wheels.some(w=>w.contact);
   /* (set down somewhere else: by the map, a reset, a tow, the other SUV. That is not a flight. The first try credited
@@ -133,7 +128,7 @@ function mljTick(t,dt){if(!t||t.rt||!WG.mlX||!WG.mlX.jumps){MLJ.a=null;MLJ.land=
     WG.mlZone(u,v,MLJ.Z);MLJ.on=null;MLJ.sg=0;if(MLJ.Z.jmp){const J=WG.mlX.jumps[MLJ.Z.jmp-1],s=(u-J.u)*J.dx+(v-J.v)*J.dz,S=s<0?J.A:J.B,x=Math.abs(s)-J.g;if(x>-4&&x<Math.max(12,S.len+6)){MLJ.on=J.name;MLJ.sg=s<0?-1:1;}}
     if(MLJ.land){const L=MLJ.land;L.t+=dt;if(t.M[4]<.5||t.mlDrowned)MLJ.land=null;
       else if(L.t>1.5){MLJ.land=null;if(L.j){const k=L.j+':'+mlSuvKind(t),was=MLJ.best[k]||0;
-          if(L.ft>was){MLJ.best[k]=L.ft;try{localStorage.setItem('rimrockrun:jumps',JSON.stringify(MLJ.best));}catch(e){}say(L.j+': '+L.ft+' FT. '+(was?'YOUR LONGEST':'YOUR FIRST'),3.2,PAL.gold);}}}}}
+          if(L.ft>was){MLJ.best[k]=L.ft;try{localStorage.setItem('mountaindrift:jumps',JSON.stringify(MLJ.best));}catch(e){}say(L.j+': '+L.ft+' FT. '+(was?'YOUR LONGEST':'YOUR FIRST'),3.2,PAL.gold);}}}}}
   else{if(!MLJ.a)MLJ.a={x:t.p[0],z:t.p[2],t:0,t0:GAME.time,clear:0,j:MLJ.on,sg:MLJ.sg||0,up:t.M[4]};const a=MLJ.a;a.t+=dt;a.clear=Math.max(a.clear,t.p[1]-(t.c.hcg||.8)-RANCH.W.heightAt(t.p[0],t.p[2]));}}
 /* (a run is over if you jump somewhere else, or are towed home) */
 function mlmEnd(){if(MLM.run){MLM.run=null;if(MLM.guide&&MLM.guide.leg)MLM.guide=null;}}

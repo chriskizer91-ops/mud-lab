@@ -19,7 +19,7 @@
    tune each, for now */
 /* (Rimrock Run: the two SUVs and the Group B) */
 const ML_KINDS=['crawler','stock','hatchB'];
-const MLSV={pick:(()=>{try{const k=localStorage.getItem('rimrockrun:suv');return ML_KINDS.includes(k)?k:'crawler';}catch(e){return 'crawler';}})(),bi:{crawler:-1,stock:-1,hatchB:-1,tractor:-1},btn:null,
+const MLSV={pick:(()=>{try{const k=localStorage.getItem('mountaindrift:suv');return ML_KINDS.includes(k)?k:'crawler';}catch(e){return 'crawler';}})(),bi:{crawler:-1,stock:-1,hatchB:-1,tractor:-1},btn:null,
   /* (Mud Lab 11) a tyre size up for each, his idea: the stock SUV on 33 in all-terrains with the 2 in leveling kit they
      need; the Rock & Mud on 40 in mud-terrains. Built by the engine's own garage (rigBuild), so the bigger tyre's
      radius, width, weight, tread and the taller gearing it gives are the engine's; the soil reads them as it reads
@@ -27,7 +27,7 @@ const MLSV={pick:(()=>{try{const k=localStorage.getItem('rimrockrun:suv');return
   big:{crawler:false,stock:false,hatchB:false,tractor:false},bib:{crawler:-1,stock:-1},
   /* (Mud Lab 17) a tune for each (ML_TUNE below; '' is as it came), each SUV's own, remembered; rb: the builds made */
   tune:{crawler:'',stock:'',hatchB:'',tractor:''},rb:{}};
-for(const k of ['crawler','stock'])try{MLSV.big[k]=localStorage.getItem('rimrockrun:big:'+k)==='1';MLSV.tune[k]=localStorage.getItem('rimrockrun:tune:'+k)||'';}catch(e){}
+for(const k of ['crawler','stock'])try{MLSV.big[k]=localStorage.getItem('mountaindrift:big:'+k)==='1';MLSV.tune[k]=localStorage.getItem('mountaindrift:tune:'+k)||'';}catch(e){}
 const ML_BIG={stock:{tires:'at33',ride:'lift2'},crawler:{tires:'mt40'}},ML_TYRE={stock:['29s','33s'],crawler:['37s','40s'],hatchB:['gravel 24s'],tractor:['38 in lugs']};
 const mlSuvKind=v=>{if(!v||v.rt||!v.build)return 'crawler';const b=v.build;return (b.kit||b.id)==='stock'?'stock':b.car==='hatch'?'hatchB':b.car==='tractor'?'tractor':'crawler';};
 const mlIsStock=v=>!!(v&&!v.rt&&v.build&&(v.build.kit||v.build.id)==='stock');
@@ -65,7 +65,7 @@ function mlSuvIdx(k){
   if(MLSV.bi.stock<0){try{MLSV.bi.stock=rigBuild('suv',presetRig('stock'));}catch(e){MLSV.bi.stock=BUILDS.findIndex(b=>b.id==='stock');}}return MLSV.bi.stock;}
 /* into the other SUV, where this one stands (or, before the drive, the one the bay shows) */
 function mlSuvSet(k){
-  mlSuvIdx('crawler');MLSV.pick=k;try{localStorage.setItem('rimrockrun:suv',k);}catch(e){}
+  mlSuvIdx('crawler');MLSV.pick=k;try{localStorage.setItem('mountaindrift:suv',k);}catch(e){}
   const t=GAME.car;if(!t||t.rt||mlSuvKind(t)===k)return true;const i=mlSuvIdx(k);if(i<0)return false;
   if(GAME.state==='drive'){const yaw=Math.atan2(-t.M[6],t.M[0]);spawnCar(i,t.p[0],t.p[2],yaw);say('THE '+ML_SUV_NAME[k],1.6);}
   else spawnCar(i);
@@ -102,7 +102,7 @@ function mlSuvTitle(root){
   row.innerHTML='<button type="button" data-k="crawler">Rock &amp; Mud</button><button type="button" data-k="stock">Stock SUV</button><button type="button" data-k="hatchB">Group B</button>';
   const NM=ML_SUV_LABEL,paint=()=>{for(const x of row.children){const k=x.dataset.k;if(!k)continue;x.classList.toggle('on',k===MLSV.pick);x.textContent=NM[k]+(ML_BIG[k]?' \u00b7 '+ML_TYRE[k][MLSV.big[k]?1:0]:'');}};
   row.addEventListener('click',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k;if(!k)return;
-    if(k===MLSV.pick&&ML_BIG[k]){MLSV.big[k]=!MLSV.big[k];try{localStorage.setItem('rimrockrun:big:'+k,MLSV.big[k]?'1':'0');}catch(_){}}
+    if(k===MLSV.pick&&ML_BIG[k]){MLSV.big[k]=!MLSV.big[k];try{localStorage.setItem('mountaindrift:big:'+k,MLSV.big[k]?'1':'0');}catch(_){}}
     mlSuvSet(k);if(GAME.state!=='drive'&&GAME.car&&GAME.car.bi!==mlSuvIdx(k))spawnCar(mlSuvIdx(k));paint();});
   paint();const go=root.querySelector('#mlGo');go.parentNode.insertBefore(row,go);
   const st=document.createElement('style');st.textContent=`#mlTitle .mlT{max-width:800px}#mlPick{margin:0 0 10px}#mlPick button{background:rgba(20,14,9,.45);color:#f2e6d2;padding:9px 13px;font-size:13px!important;letter-spacing:.1em!important;border:1px solid rgba(242,230,210,.3)!important;margin:4px}
