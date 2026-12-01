@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+# a session's own working copies
+.claude/
+# scratch builds of The Mountain (numbered builds are kept; -0 and -x are throwaway test pages)
+mudlab-22.4-alternate-maps/mountain-drift/builds/mountain-drift-0.html
+mudlab-22.4-alternate-maps/mountain-drift/builds/mountain-drift-x*.html
