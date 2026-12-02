@@ -142,9 +142,10 @@ function mlStack(uE,offE,offA,offB,r,d0,n,dH,gap){const o=[],H=mlProf(uE,mlAxis(
     o.push([u,mlAxis(u+3072)+off,r,m%2?-d0:d0]);}
   return o;}
 /* what a road is made of is where it is: the dirt loop and its rung west of the lower links' middle, the asphalt loop
-   and its rung east of the upper links' middle, gravel between; and how wide each kind is (half its width, m) */
+   and its rung east of the upper links' middle, gravel between; and how wide each kind is (half its width, m: twice Build 1's, his ask, Dec 2: "twice as wide across the whole
+   thing just to reinforce the like type of traction that you're on") */
 function mlRoadKind(u){return u<-992?0:u<848?1:2;}
-const ML_RHW=[3.6,4,4.6];
+const ML_RHW=[7.2,8,9.2];
 const ML_NODES={N1:[-1072,-240],S1:[-1072,290],N2:[-912,-240],S2:[-912,290],N3:[768,-290],S3:[768,240],N4:[928,-290],S4:[928,240]};
 const ML_ROADS=(()=>{const N=ML_NODES,R=[],rev=a=>a.slice().reverse(),A=(x,off)=>[x-3072,mlAxis(x)+off];
   /* (a road's line, eased: where a straight meets a curve the line through the waypoints can kink; ten passes of
@@ -152,7 +153,7 @@ const ML_ROADS=(()=>{const N=ML_NODES,R=[],rev=a=>a.slice().reverse(),A=(x,off)=
      metres. The ends stay where the junctions are) */
   const ease=P=>{for(let p=0;p<10;p++){const q=P.map(a=>[a[0],a[1]]);for(let i=2;i<P.length-2;i++){P[i][0]=(q[i-1][0]+2*q[i][0]+q[i+1][0])/4;P[i][1]=(q[i-1][1]+2*q[i][1]+q[i+1][1])/4;}}
     let d=0;for(let i=0;i<P.length;i++){if(i)d+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);P[i][2]=d;}return P;};
-  const road=(name,kind,hw,a,b,W,loop)=>R.push({name,kind,hw,a,b,loop,y:null,pts:ease(mlLine([N[a]].concat(W,[N[b]])))});
+  const road=(name,kind,hw,a,b,W,loop)=>R.push({name,kind,hw:ML_RHW[kind],a,b,loop,y:null,pts:ease(mlLine([N[a]].concat(W,[N[b]])))});
   /* a rung: out of the rail the way the rail runs, a quarter turn, straight across the valley, a quarter turn back in
      (side 1: it bows east of its junctions; -1: west) */
   const rung=(a,b,side)=>mlBends([N[a],[N[a][0],N[a][1]+40,40,side],[N[b][0],N[b][1]-40,40,side],N[b]]).slice(1,-1);
@@ -160,7 +161,7 @@ const ML_ROADS=(()=>{const N=ML_NODES,R=[],rev=a=>a.slice().reverse(),A=(x,off)=
      down the valley's first step), the Lake Sweep round the Lake's north and west shore, the Lakeside Straight past the
      Paddock, and back up the south side (the Staircase: four tight hairpins) */
   const drop=mlBends([A(830,-208),A(900,-190).concat([32])].concat(mlStack(900-3072,-190,-300,-90,24,1,2,14,80),[A(1290,-270).concat([45]),A(1380,-266).concat([90]),A(1470,-285)]));
-  const stair=mlBends([A(880,300),A(940,300).concat([22])].concat(mlStack(905-3072,300,110,300,17,1,4,8,60),[A(1300,255).concat([60]),A(1400,275).concat([90]),A(1540,225)]));
+  const stair=mlBends([A(880,300),A(940,300).concat([22])].concat(mlStack(905-3072,300,110,300,17,1,4,8,76),[A(1300,255).concat([60]),A(1400,275).concat([90]),A(1540,225)]));
   road('Dirt Loop',0,3.6,'N1','S1',[].concat(
     [A(1890,-262),A(1750,-300),A(1610,-245)],rev(drop),
     mlBends([A(770,-222),[ML_LAKE.u,ML_LAKE.v,300,-1],[ML_LAKE.u+60,ML_LAKE.v+300],A(820,300)]),stair,
@@ -183,8 +184,8 @@ const ML_ROADS=(()=>{const N=ML_NODES,R=[],rev=a=>a.slice().reverse(),A=(x,off)=
   /* THE ASPHALT LOOP, clockwise: its Bottom Straight at the headwall's foot, the Hairpins (four, up the north side of
      the headwall), the Cirque Sweepers, the Summit Curve over the Pass, the Balcony along the cirque's south side, and
      the Descent (four wider hairpins down the headwall's south side) */
-  const hair=mlBends([[N.N4[0]+20,N.N4[1]],[N.N4[0]+75,N.N4[1],34]].concat(mlStack(N.N4[0]+50,-262,-400,-105,21,1,4,21.5,68),[A(4520,-250).concat([45]),A(4620,-262).concat([90]),A(4760,-250)]));
-  const desc=mlBends([[N.S4[0]+20,N.S4[1]],[N.S4[0]+75,N.S4[1],34]].concat(mlStack(N.S4[0]+50,266,360,85,28,-1,4,21,82),[A(4540,225).concat([45]),A(4640,240).concat([90]),A(4760,262)]));
+  const hair=mlBends([[N.N4[0]+20,N.N4[1]],[N.N4[0]+75,N.N4[1],34]].concat(mlStack(N.N4[0]+50,-262,-400,-105,21,1,4,21.5,92),[A(4520,-250).concat([45]),A(4620,-262).concat([90]),A(4760,-250)]));
+  const desc=mlBends([[N.S4[0]+20,N.S4[1]],[N.S4[0]+75,N.S4[1],34]].concat(mlStack(N.S4[0]+50,266,360,85,28,-1,4,21,96),[A(4540,225).concat([45]),A(4640,240).concat([90]),A(4760,262)]));
   road('Asphalt Loop: Bottom Straight',2,4.6,'N4','S4',rung('N4','S4',-1),3);
   road('Asphalt Loop',2,4.6,'N4','S4',[].concat(hair,
     [A(4900,-205),A(5040,-235),A(5180,-262),A(5310,-250)],
@@ -271,11 +272,11 @@ function mlZone(u,v,o){
   /* the Paddock: a level pad of packed gravel, dry */
   {const P=ML_PITS,r=Math.max(Math.abs(u-P.u)/P.a,Math.abs(v-P.v)/P.b);if(r<1.5){if(P.lv===null){const R0=ML_ROADS[0],Y0=mlRoadY(R0);let b=1e9;for(let i=0;i<R0.pts.length;i++){const q=Math.hypot(R0.pts[i][0]-P.u,R0.pts[i][1]-P.v);if(q<b){b=q;P.lv=Y0[i];}}}const k=sst(1.5,1,r),on=sst(1.05,.95,r);
       h=h+(P.lv-h)*k;clay=clay*(1-on)+.45*on;silt*=1-on;peat*=1-on;sand*=1-on;moist=moist*(1-k)+.16*k;wood*=1-k;trk=Math.max(trk,on);if(k>.5)wl=ML_NONE;}}
-  /* THE ROADS: each laid to its own heights, a slight crown, the ground beside it cut or filled to meet it over 16 m;
+  /* THE ROADS: each laid to its own heights, a slight crown, the ground beside it cut or filled to meet it over 10 m;
      where two meet, the ground lies between the two by how near each is. No trees within 4 m of the edge */
   mlNear2(u,v,MLRQ);
-  if(MLRQ.n>=0&&MLRQ.d<34){const R=ML_ROADS[MLRQ.n],Y=mlRoadY(R),d=MLRQ.d;const kind=mlRoadKind(u),hw=ML_RHW[kind];let y=Y[MLRQ.i]+(Y[MLRQ.i+1]-Y[MLRQ.i])*MLRQ.f,k=sst(R.hw+16,R.hw+1.5,d),on=sst(hw+.9,hw-.3,d),dn=d;rd=d;
-    if(MLRQ.n2>=0&&MLRQ.d2<34){const R2=ML_ROADS[MLRQ.n2],Y2=mlRoadY(R2),y2=Y2[MLRQ.i2]+(Y2[MLRQ.i2+1]-Y2[MLRQ.i2])*MLRQ.f2,k2=sst(R2.hw+16,R2.hw+1.5,MLRQ.d2),on2=sst(R2.hw+.9,R2.hw-.3,MLRQ.d2);
+  if(MLRQ.n>=0&&MLRQ.d<34){const R=ML_ROADS[MLRQ.n],Y=mlRoadY(R),d=MLRQ.d;const kind=mlRoadKind(u),hw=ML_RHW[kind];let y=Y[MLRQ.i]+(Y[MLRQ.i+1]-Y[MLRQ.i])*MLRQ.f,k=sst(R.hw+12,R.hw+1.5,d),on=sst(hw+.9,hw-.3,d),dn=d;rd=d;
+    if(MLRQ.n2>=0&&MLRQ.d2<34){const R2=ML_ROADS[MLRQ.n2],Y2=mlRoadY(R2),y2=Y2[MLRQ.i2]+(Y2[MLRQ.i2+1]-Y2[MLRQ.i2])*MLRQ.f2,k2=sst(R2.hw+12,R2.hw+1.5,MLRQ.d2),on2=sst(R2.hw+.9,R2.hw-.3,MLRQ.d2);
       const w1=k*k+1e-6,w2=k2*k2;y=(y*w1+y2*w2)/(w1+w2);k=Math.max(k,k2);}
     y+=.05*sst(hw,0,dn)*on;
     h=h+(y-h)*k;if(k>.5&&wl>ML_NONE+1&&wl<h+.05)wl=ML_NONE;

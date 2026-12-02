@@ -1025,6 +1025,10 @@ function mlMapBtn(){const V=MLMV;let b=V.btn;if(!b){b=V.btn=document.createEleme
     b.style.cssText='position:fixed;right:calc(50% + 48vh + 8px);top:calc(50% + 24px);z-index:62;font:600 13px system-ui,sans-serif;letter-spacing:.05em;padding:9px 16px;border-radius:999px;border:1px solid rgba(242,230,210,.4);background:rgba(20,14,9,.82);color:#f2e6d2;cursor:pointer';
     b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();V.whole=!V.whole;if(typeof MLV!=='undefined'){MLV.sel=null;if(MLV.jb)MLV.jb.hidden=true;}});document.body.appendChild(b);}
   const tx=V.whole?'CLOSE UP':'WHOLE MAP';if(b.textContent!==tx)b.textContent=tx;if(b.hidden)b.hidden=false;}
+/* (The Mountain 2) HOW HIGH YOU ARE, for the screen: feet over the Lake, where the tyres stand (the vehicle's middle
+   less how high that rides); the words are made again only when the number changes */
+const MLEV={ft:NaN,s:''};
+function mlElevTxt(t){if(!t||!t.p)return '';const ft=Math.round((t.p[1]-(t.c&&t.c.hcg||.6))*3.281);if(ft!==MLEV.ft){MLEV.ft=ft;MLEV.s=ft.toLocaleString('en-US')+' FT';}return MLEV.s;}
 function mlBigMap(){
   const A=WG.mlA,size=Math.min(H-14,W-14)|0,x0=Math.round((W-size)/2),y0=Math.round((H-size)/2),n=size*HS,V=mlMapView(),span=V.span;
   hRect(0,0,W,H,pack(0,0,0,110));hRect(x0-2,y0-2,size+4,size+4,pack(0,0,0,225));
@@ -1033,7 +1037,9 @@ function mlBigMap(){
   for(const [name,u,v,kind,big] of WG.mlPlaces){if(!mlMapHas(big,u,v))continue;const [a,b]=toM(u,v),col=kind==='trail'?pack(240,226,190,255):kind==='water'||kind==='ford'?PAL.cyan:kind==='camp'?PAL.gold:PAL.ink;
     if(kind!=='trail')hDisc(a,b,1.3,col);otxt3(name,a+3,b-6,col);}
   if(typeof mlvMap==='function')mlvMap(toM);
-  const t=GAME.car;{const [a,b]=toM(t.p[0]-A.x,t.p[2]-A.z);if(Math.max(Math.abs(a-x0-size/2),Math.abs(b-y0-size/2))<size/2)mapArrow(a,b,1.3);}
+  /* (The Mountain 2: off the map, the arrow stands at the map's edge on the side you are, and a line says how far out) */
+  const t=GAME.car;{let [a,b]=toM(t.p[0]-A.x,t.p[2]-A.z);const m=size/2-5,ca=Math.max(-m,Math.min(m,a-x0-size/2)),cb=Math.max(-m,Math.min(m,b-y0-size/2)),off=ca!==a-x0-size/2||cb!==b-y0-size/2;
+    mapArrow(x0+size/2+ca,y0+size/2+cb,1.3);if(off&&V.whole){const e=WG.mlE(t.p[0]-A.x,t.p[2]-A.z)-768;otxt3('YOU ARE OFF THE MAP: '+(e*3.281/5280).toFixed(1)+' MILES OUT',x0+size/2,y0+12,PAL.gold,1,'c');}}
   hFrame(x0-2,y0-2,size+4,size+4,pack(255,255,255,70));
   otxt3(V.whole?'THE MOUNTAIN  ALL OF IT: 20,000 FT':'THE MOUNTAIN  5,300 FT OF ITS 20,000',x0+3,y0+3,PAL.ink);otxt3(GAME.touch?'TAP TO CLOSE':mlkName('map')+' TO CLOSE',x0+3,y0+size-8,PAL.dim);
   otxt3((MLS.terra?'GRIP: SOIL SCIENCE':'GRIP: GAME')+(GAME.touch?'':'  ('+mlkName('grip')+')'),x0+size-3,y0+size-8,MLS.terra?PAL.gold:PAL.cyan,1,'r');

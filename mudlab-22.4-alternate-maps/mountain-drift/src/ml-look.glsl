@@ -114,8 +114,8 @@ vec3 mlWoods(vec2 wp,float moist){
            is (src/ml-world.js mlRoadKind). Dirt is the soil itself, packed and a little paler. Gravel: stones of every
            size, paler and looser toward the edges, two darker wheel tracks. Asphalt: dark and fine grained, worn paler
            where the wheels run, a white line along each edge */
-        {float rd=(1.-s1.g)*12.75,ru=wp.x-3072.,rk=step(-992.,ru)+step(848.,ru),rhw=rk>1.5?4.6:rk>.5?4.:3.6,ron=smoothstep(rhw+.22,rhw-.22,rd);
-          if(ron>.003){vec3 rc;float g1=vn(wp*27.),g2=vn(wp*6.3+3.),trk=smoothstep(.75,.2,abs(rd-1.35));
+        {float rd=(1.-s1.g)*12.75,ru=wp.x-3072.,rk=step(-992.,ru)+step(848.,ru),rhw=rk>1.5?9.2:rk>.5?8.:7.2,ron=smoothstep(rhw+.22,rhw-.22,rd);
+          if(ron>.003){vec3 rc;float g1=vn(wp*27.),g2=vn(wp*6.3+3.),trk=smoothstep(.75,.2,abs(abs(rd-rhw*.5)-.85));
             if(rk>1.5){rc=vec3(.05,.051,.056)*(.72+.5*g1)*(.86+.28*g2)*(1.+.22*trk);rc=mix(rc,vec3(.62,.62,.6)*(.8+.3*g1),smoothstep(.11,.05,abs(rd-(rhw-.5))));}
             else if(rk>.5){float g3=vn(wp*61.+7.);rc=mix(vec3(.17,.16,.145),vec3(.5,.48,.44),g1*.6+g3*.4)*(.8+.35*g2)*(1.-.22*trk)*mix(1.,1.14,smoothstep(rhw-1.3,rhw,rd));rc=mix(rc,rc*.6,.6*smoothstep(.3,.8,moist));}
             else rc=alb*1.1+vec3(.012,.01,.006);

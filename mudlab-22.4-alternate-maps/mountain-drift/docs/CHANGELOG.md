@@ -1,5 +1,30 @@
 # Changelog: The Mountain (working title)
 
+## mountain-drift-2 (Dec 2 2026): roads twice as wide, how high you are on the screen
+
+His words on Build 1, driven on his laptop at High (his pictures show 72 frames a second): "it runs smooth", "Drifting
+in group B is fun", "The beacon looks good", "I feel like you could make the road maybe twice as wide across the whole
+thing just to reinforce the like type of traction that you're on", "I want an elevation ticker somewhere on the
+screen". He drove off the strip and up the mountains beyond it, thousands of feet over the Pass ("which I love",
+"Don't change it unless you make it more epic"), and from up there the arrow was not on the whole map.
+
+- **Every road is twice as wide**: dirt 14.4 m, gravel 16 m, asphalt 18.4 m (`ML_RHW` in `src/ml-world.js`, the same
+  three numbers in `src/ml-look.glsl`). The ground beside a road is cut or filled to meet it over 10 m (it was 14 m),
+  so two legs of a hairpin stack do not pull the ground between them two ways.
+- **How high you are**, in feet over the Lake, under the driving level at the top left (where the engine shows its
+  money): `mlElevTxt` in `src/ml-soil.js`.
+- **Off the map**, the arrow stands at the big map's edge on the side you are, and the whole map says how many miles
+  out you are.
+- The mountains beyond the strip are as they were.
+
+**Checked** (the test browser): the page builds (41.4 MB) and parses; it starts with no page errors; set down on the
+wide asphalt, the wide gravel and a hairpin, all four tyres read the right surface; the roads' numbers
+(`node tools/probe.js`) are Build 1's (the same lines, the same heights: none steeper than 10.2%, deepest cut 12 m,
+highest fill 13 m); the height reads 617 FT part way up the Hairpins (`docs/shots/mountain-drift-2-hairpins.png`).
+
+**Not checked**: his laptop or phone; the off-the-map arrow and its line (not driven that far in the test browser);
+a whole lap.
+
 ## mountain-drift-1 (Dec 2 2026): the land, the roads, three surfaces, nine vehicles, drift mode, Plus
 
 The first build. What is in it: README. All checks in the test browser (software graphics) or with the map's own

@@ -7,7 +7,9 @@ tracks can become one race track", "asphalt dirt and gravel roads", the cars and
 levels, "the difference is the surface you're driving on", drift "auto switches to that mode when you switch to this
 level".
 
-**Open `builds/mountain-drift-1.html`** (one self-contained page, 41 MB: nine vehicles' models are in it). It keeps its
+**Open `builds/mountain-drift-2.html`** (one self-contained page, 41 MB: nine vehicles' models are in it; Build 2:
+every road twice as wide, how high you are on the screen; `builds/mountain-drift-1.html` is as it was: roads 7 to 9 m
+wide, no height). It keeps its
 own saves. `docs/shots/map-2-plan.png` is the plan of the land and the roads. This first build is the land, the
 roads, the three surfaces, nine vehicles, drift mode and the Plus button. The races, the Beacon, tyre smoke and marks
 come next.
@@ -46,11 +48,11 @@ Each also runs the other way: twelve races. **The races themselves are not built
 What a road is made of is where it is (`mlRoadKind` in `src/ml-world.js`): dirt west of the lower links' middle, asphalt
 east of the upper links' middle, gravel between.
 
-| Surface | Under a tyre | Painted |
+| Surface (how wide) | Under a tyre | Painted |
 | --- | --- | --- |
-| Dirt | Mud Lab's own soil, packed: it ruts, digs and throws clods as Mud Lab's ground does | The soil, a little paler |
-| Gravel | A bed of stone on hard ground: hardly sinks (2 cm at most), a spinning tyre scratches a groove and throws stones and dust | Stones of every size, two darker wheel tracks, looser pale edges |
-| Asphalt | Sealed: nothing sinks, digs, throws or sticks | Dark, fine grained, a white line along each edge |
+| Dirt (14.4 m) | Mud Lab's own soil, packed: it ruts, digs and throws clods as Mud Lab's ground does | The soil, a little paler |
+| Gravel (16 m) | A bed of stone on hard ground: hardly sinks (2 cm at most), a spinning tyre scratches a groove and throws stones and dust | Stones of every size, two darker wheel tracks, looser pale edges |
+| Asphalt (18.4 m) | Sealed: nothing sinks, digs, throws or sticks | Dark, fine grained, a white line along each edge |
 
 The grip on each is the engine's own for that surface and that tyre (its `TREAD_MU` table): nothing of the physics is
 changed. On dirt the soil's own grip multiplies it, as everywhere in Mud Lab.
@@ -62,7 +64,7 @@ changed. On dirt the soil's own grip multiplies it, as everywhere in Mud Lab.
 - Every hairpin stack is fitted to the land (`mlStack`): each hairpin is set where the land is as high as the road
   will be when it gets there, so the road lies on the land all the way up a step.
 - A road's heights are the land's along it, evened out, pinned at the junctions, never steeper than 10% (asphalt
-  9.5%), half that round a tight bend (`mlRoadY`). Beside the road the ground is cut or filled to meet it over 16 m.
+  9.5%), half that round a tight bend (`mlRoadY`). Beside the road the ground is cut or filled to meet it over 10 m.
 - `node tools/probe.js` prints every road's length, climb, steepest 40 m, tightest bend, deepest cut and highest fill,
   any two stretches of road closer than 44 m, and the six laps' lengths.
 
