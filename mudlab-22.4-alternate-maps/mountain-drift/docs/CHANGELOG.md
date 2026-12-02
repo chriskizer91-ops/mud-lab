@@ -1,5 +1,35 @@
 # Changelog: The Mountain (working title)
 
+## mountain-drift-6 (Dec 2 2026): the mountains beyond the map, twice as big
+
+His words: "I would like for you to look into how the big mountain off of the map works ... can we make a mountain
+that's like twice as big?"
+
+**How it works.** The map is the strip (3.8 miles by 0.95): `mlZone` in `src/ml-world.js`, where the soil, the roads
+and the water are. Everything beyond the strip is one small function, `mlOuter`, which the engine asks for the height
+of any spot out to the edge of its own world: it carries the strip's edge on outward and adds, by how far out the
+spot is, a steady climb, a rise on top of it, and rolling ground. The engine makes that land as you drive toward it,
+so there is no edge to it.
+
+**Now twice as big.** Every length in `mlOuter` is twice what it was and every height over the strip's edge twice what
+it was: twice as high, reaching twice as far out, no steeper.
+
+| Where (`mlOuter`, measured every 50 m out to 9 km) | Build 5 | Build 6 |
+| --- | --- | --- |
+| North of the Pass | about 3,700 ft by 1 km out, 4,070 at the most | 6,100 ft by 3 km out, 6,330 at the most |
+| South of the Pass | about 3,400 ft, 3,580 at the most | 6,060 ft by 3 km out |
+| Beyond the east end | 2,690 ft | 4,310 ft |
+| The corners beyond the Pass (north-east, south-east) | not measured | 9,230 ft |
+| North of the Lake | 1,090 ft | 1,820 ft |
+| The steepest 50 m on those lines | not measured | 63% to 91% |
+
+Snow no longer lies on a steep face: from about one in three the grey stone shows through it (`mlAlp` in
+`src/ml-look.glsl`). The strip, its roads and everything on it are as they were.
+
+**Checked** (the test browser): the page builds (51.5 MB) and parses; set down 730 m north of the strip beside the
+Pass: 2,768 FT on the screen, snow on the ground, no page errors. **Not checked**: the long view (the far land does
+not come in in the test browser); the climb itself; his laptop.
+
 ## mountain-drift-5 (Dec 2 2026): twelve races against the clock, the Beacon's detailed models in the bay
 
 **The races** (`src/ml-race.js`, the RACES page in `src/ml-menu.js`). MENU > RACES: six courses, each clockwise or

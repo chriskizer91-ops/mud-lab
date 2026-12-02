@@ -328,9 +328,15 @@ function mlLayerRows(u0,v0,CM,M,j0,j1){const n=(j1-j0)*M,B=new Float32Array(n),W
    round its head in the east, lower wooded hills out west beyond the Lake: everything you look at has a skyline */
 function mlOuter(x,z,o){
   const A=ML_A,u=x-A.x,v=z-A.z,uc=Math.max(-A.hx,Math.min(A.hx,u)),vc=Math.max(-A.hz,Math.min(A.hz,v)),sd=Math.max(0,Math.abs(v)-A.hz),ed=Math.max(0,Math.abs(u)-A.hx),xx=uc+3072,up=sst(600,5600,xx);
-  let h=A.h0+ML_CL+mlProf(uc,vc)+6+(.16+.3*up)*Math.min(sd,900)+(60+170*up)*sst(200,1500,sd)*(.5+fbm(x/800,z/800,2,826));
-  h+=u>0?(.35*Math.min(ed,700)+190*sst(150,1600,ed)*(.5+fbm(x/700+5,z/700,2,828))):(.02*Math.min(ed,1500)+35*sst(200,1500,ed)*fbm(x/600,z/600,2,829));
-  h+=3.2*(fbm(x/420,z/420,3,821)-.5)+1.1*(fbm(x/90,z/90,2,822)-.5)+(18+40*up)*(fbm(x/260,z/260,3,827)-.5)*sst(100,500,Math.max(sd,ed));
+  /* (The Mountain 6, his ask, Dec 2: "can we make a mountain that's like twice as big?" Every length here is twice
+     what it was and every height over the strip's edge twice what it was, so the mountains are twice as high and reach
+     twice as far out, and no steeper: what could be climbed in low range with the lockers still can be, for twice as
+     long. Beside the strip: a steady climb for 1,800 m (16% in the west, 46% beside the Pass), a rise on top of it
+     that is all there by 3,000 m out, and rolling ground on that; beyond the east end: 35% for 1,400 m and a rise on
+     top; beyond the west end, past the Lake: low hills) */
+  let h=A.h0+ML_CL+mlProf(uc,vc)+6+(.16+.3*up)*Math.min(sd,1800)+(120+340*up)*sst(400,3000,sd)*(.5+fbm(x/1600,z/1600,2,826));
+  h+=u>0?(.35*Math.min(ed,1400)+380*sst(300,3200,ed)*(.5+fbm(x/1400+5,z/1400,2,828))):(.02*Math.min(ed,3000)+70*sst(400,3000,ed)*fbm(x/1200,z/1200,2,829));
+  h+=3.2*(fbm(x/420,z/420,3,821)-.5)+1.1*(fbm(x/90,z/90,2,822)-.5)+(36+80*up)*(fbm(x/520,z/520,3,827)-.5)*sst(100,500,Math.max(sd,ed));
   const bare=sst(.6,.72,fbm(x/55,z/55,3,823)),grass=Math.max(0,1-bare)*(.8+.2*vn(x/7,z/7,824));
   o.h=h;o.grass=grass;o.rock=0;o.mud=0;o.salt=0;o.sand=0;o.code=grass>.5?SF.grass:SF.dirt;return o;}
 const MLM={};

@@ -62,11 +62,13 @@ vec3 mlGrass(vec2 wp,float moist,float pa){
 /* (The Mountain) THE HIGH GROUND. W is how high the ground is over the Lake (m). Above the trees (from about 500 ft)
    the ground goes to grey stone, its light and dark kept, the bare ground most (bare: how much of it is not turf); snow
    lies in patches from about 1,050 ft (the Pass has patches beside the road) and covers the ground from 1,400 up */
-vec3 mlAlp(vec3 c,vec2 wp,float W,float bare){
+vec3 mlAlp(vec3 c,vec2 wp,float W,float bare,float ny){
   float a=smoothstep(150.,225.,W);if(a<.004)return c;
   float l=dot(c,vec3(.34,.42,.24));c=mix(c,vec3(l)*vec3(1.17,1.18,1.24),a*(.3+.7*bare));
   float sn=smoothstep(322.,430.,W+44.*(vn(wp*.017+3.)-.5)+18.*(vn(wp*.11)-.5));
-  return mix(c,vec3(.8,.83,.9),sn*.94);}
+  /* (The Mountain 6: snow does not lie on a steep face: from about one in three the stone shows through it, by one in
+     two it is bare) */
+  return mix(c,vec3(.8,.83,.9),sn*.94*smoothstep(.885,.95,ny));}
 /* the woods' floor: leaf litter (warm brown, darker damp, the mud picture's twigs and bits as its grain), lighter
    dry leaves here and there, moss in soft patches where it's damp. No hard-edged blotches: they read as camouflage */
 vec3 mlWoods(vec2 wp,float moist){
@@ -108,7 +110,7 @@ vec3 mlWoods(vec2 wp,float moist){
         vec3 cT=vec3(0.);
         if(cv>.004){vec3 cG=vec3(0.),cW=vec3(0.);if(wg>.004)cG=mlGrass(wp,moist,n1);if(wwd>.004)cW=mlWoods(wp,moist);cT=(cG*wg+cW*wwd)/max(cov,1e-3);}
         alb=mix(cSo,cT,cv);
-        alb=mlAlp(alb,wp,vP.y,1.-cv);float mlAs=0.;
+        alb=mlAlp(alb,wp,vP.y,1.-cv,N.y);float mlAs=0.;
         /* (The Mountain) THE ROADS. s1.g is not silt on this map: it is how near the road's middle is (1 at it, 0 at
            12.75 m and beyond), so an edge is sharp between the world's 2.56 m dots. What a road is made of is where it
            is (src/ml-world.js mlRoadKind). Dirt is the soil itself, packed and a little paler. Gravel: stones of every
@@ -200,7 +202,7 @@ vec3 mlWoods(vec2 wp,float moist){
 #endif
 #if !defined(PROBE)&&defined(MLSOIL)
       /* (The Mountain) the country beyond the strip is high ground too: the same stone and snow on it */
-      if(!mlIn)alb=mlAlp(alb,vP.xz,vP.y,.7);
+      if(!mlIn)alb=mlAlp(alb,vP.xz,vP.y,.7,N.y);
 #endif
 //@@ water
 #if !defined(PROBE)&&defined(MLSOIL)
