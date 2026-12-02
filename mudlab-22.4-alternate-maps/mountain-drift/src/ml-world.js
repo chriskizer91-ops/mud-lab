@@ -141,10 +141,12 @@ function mlStack(uE,offE,offA,offB,r,d0,n,dH,gap){const o=[],H=mlProf(uE,mlAxis(
   for(let m=0;m<n;m++){const off=m%2?offB:offA;let u=mlFit(off,H+(m+.85)*dH,uE-200,uE+900);if(m>1)u=Math.max(u,o[m-2][0]+gap);if(m)u=Math.max(u,o[m-1][0]-30);
     o.push([u,mlAxis(u+3072)+off,r,m%2?-d0:d0]);}
   return o;}
-/* what a road is made of is where it is: the dirt loop and its rung west of the lower links' middle, the asphalt loop
-   and its rung east of the upper links' middle, gravel between; and how wide each kind is (half its width, m: twice Build 1's, his ask, Dec 2: "twice as wide across the whole
+/* what a road is made of is where it is. (The Mountain 4, his ask, Dec 2: "make all of the road gravel and asphalt":
+   no dirt road any more.) The lower loop and its rung, west of the lower links' middle, are asphalt (they were dirt:
+   their roads keep the names they were given, 'Dirt Loop', for the code; what the screen calls them is each road's
+   label); the upper loop and its rung, east of the upper links' middle, asphalt; gravel between; and how wide each kind is (half its width, m: twice Build 1's, his ask, Dec 2: "twice as wide across the whole
    thing just to reinforce the like type of traction that you're on") */
-function mlRoadKind(u){return u<-992?0:u<848?1:2;}
+function mlRoadKind(u){return u<-992||u>=848?2:1;}
 const ML_RHW=[7.2,8,9.2];
 const ML_NODES={N1:[-1072,-240],S1:[-1072,290],N2:[-912,-240],S2:[-912,290],N3:[768,-290],S3:[768,240],N4:[928,-290],S4:[928,240]};
 const ML_ROADS=(()=>{const N=ML_NODES,R=[],rev=a=>a.slice().reverse(),A=(x,off)=>[x-3072,mlAxis(x)+off];
@@ -153,7 +155,7 @@ const ML_ROADS=(()=>{const N=ML_NODES,R=[],rev=a=>a.slice().reverse(),A=(x,off)=
      metres. The ends stay where the junctions are) */
   const ease=P=>{for(let p=0;p<10;p++){const q=P.map(a=>[a[0],a[1]]);for(let i=2;i<P.length-2;i++){P[i][0]=(q[i-1][0]+2*q[i][0]+q[i+1][0])/4;P[i][1]=(q[i-1][1]+2*q[i][1]+q[i+1][1])/4;}}
     let d=0;for(let i=0;i<P.length;i++){if(i)d+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);P[i][2]=d;}return P;};
-  const road=(name,kind,hw,a,b,W,loop)=>R.push({name,kind,hw:ML_RHW[kind],a,b,loop,y:null,pts:ease(mlLine([N[a]].concat(W,[N[b]])))});
+  const road=(name,kind,hw,a,b,W,loop)=>R.push({name,label:name.replace('Dirt Loop','Lake Loop').replace('Asphalt Loop','Pass Loop'),kind:kind?kind:2,hw:ML_RHW[kind?kind:2],a,b,loop,y:null,pts:ease(mlLine([N[a]].concat(W,[N[b]])))});
   /* a rung: out of the rail the way the rail runs, a quarter turn, straight across the valley, a quarter turn back in
      (side 1: it bows east of its junctions; -1: west) */
   const rung=(a,b,side)=>mlBends([N[a],[N[a][0],N[a][1]+40,40,side],[N[b][0],N[b][1]-40,40,side],N[b]]).slice(1,-1);
@@ -215,14 +217,18 @@ function mlRoadY(R){if(R.y)return R.y;const P=R.pts,n=P.length,raw=new Float64Ar
   return R.y=y;}
 /* the Paddock: a packed pad on the Lake's east shore, beside the dirt loop, where you start */
 const ML_PITS={u:-2340,v:374,a:70,b:20,lv:null};
+/* THE DRIFT LOT (The Mountain 4, his ask: "a large parking lot sized drift area"): a level sheet of asphalt 190 m by
+   240 m on the valley's floor east of the Lake, open along its south side onto the Lakeside Straight, across the road
+   from the Paddock; a white line round it */
+const ML_LOT={u:-2270,v:214,a:95,b:120,lv:null};
 /* (what the game's other parts ask the world for that this map has none of: no Bog, no Hill Climb, no jumps) */
 const ML_BOG=null,ML_CLIMB=null;function mlClimbY(){return 0;}function mlClimbS(){return 0;}
-const ML_X={jumps:[],river:ML_RIVER,chain:ML_CHAIN,creek:ML_CREEK,roads:ML_ROADS,nodes:ML_NODES,butte:ML_BUTTE,look:ML_LOOK,lake:ML_LAKE,tarn:ML_TARN,pass:ML_PASS};
+const ML_X={lot:ML_LOT,jumps:[],river:ML_RIVER,chain:ML_CHAIN,creek:ML_CREEK,roads:ML_ROADS,nodes:ML_NODES,butte:ML_BUTTE,look:ML_LOOK,lake:ML_LAKE,tarn:ML_TARN,pass:ML_PASS};
 /* the places for the map: name, where, what (for its mark), and 1 for the main places */
 const ML_PLACES=[['THE PADDOCK',ML_PITS.u,ML_PITS.v,'camp',1],['THE LAKE',ML_LAKE.u,ML_LAKE.v,'water',1],['LOWER WOODS',-1900,0,'hill',1],
   ['UPPER WOODS',-300,0,'hill',1],['HIGH MEADOW',500,0,'hill',1],['THE HEADWALL',1150,-150,'hill',1],['THE HAIRPINS',1200,-540,'trail',1],
   ['THE TARN',ML_TARN.u,ML_TARN.v,'water',1],['THE CIRQUE',2100,0,'hill',1],['THE PASS',ML_PASS.u,ML_PASS.v,'hill',1],
-  ['DIRT LOOP',-2040,452,'trail'],['GRAVEL LOOP',60,460,'trail'],['ASPHALT LOOP',1910,500,'trail']];
+  ['THE DRIFT LOT',ML_LOT.u,ML_LOT.v,'camp',1],['LAKE LOOP',-2040,452,'trail'],['GRAVEL LOOP',60,460,'trail'],['PASS LOOP',1910,500,'trail']];
 /* ---------- quick nearest-line lookups: each line's segments in 32 m buckets ---------- */
 const ML_RVPAD=160;
 const ML_BK=32,ML_BO=ML_A.hx+ML_A.m,ML_BN=Math.ceil(2*(ML_A.hx+ML_A.m)/ML_BK)+2;
@@ -283,6 +289,12 @@ function mlZone(u,v,o){
     /* (a road's own ground: dirt is the soil packed, gravel a bed of stone, asphalt sealed) */
     clay=clay*(1-on)+(kind===0?.4:.2)*on;silt*=1-on;peat*=1-on;sand=sand*(1-on)+(kind===1?.3:0)*on;moist=moist*(1-k)+(kind===0?.3:.14)*k;
     trk=Math.max(trk,on);road=on;rk=kind;wood*=sst(hw+3,hw+8,d);}
+  /* THE DRIFT LOT: level, at the Lakeside Straight's own height beside it; the ground round it brought to it over 10 m */
+  let lot=0;{const P=ML_LOT,m=Math.min(P.a-Math.abs(u-P.u),P.b-Math.abs(v-P.v));
+    if(m>-13){if(P.lv===null){const R0=ML_ROADS[0],Y0=mlRoadY(R0);let b=1e9;for(let i=0;i<R0.pts.length;i++){const q=Math.hypot(R0.pts[i][0]-P.u,R0.pts[i][1]-(P.v+P.b));if(q<b){b=q;P.lv=Y0[i];}}}
+      const k=sst(-12,1.5,m),on=sst(-.9,.3,m);h=h+(P.lv-h)*k;if(k>.5)wl=ML_NONE;
+      clay=clay*(1-on)+.2*on;silt*=1-on;peat*=1-on;sand*=1-on;moist=moist*(1-k)+.14*k;wood*=1-sst(-8,-3,m);trk=Math.max(trk,on);road=Math.max(road,on);if(on>.5)rk=2;lot=on;
+      rd=Math.min(rd,Math.max(0,ML_RHW[2]-m));}}
   /* the bank along the long sides and the ends: rising 6 m */
   const bank=sst(724,752,e+n2*10);h+=6*bank;if(bank>.2)wl=ML_NONE;
   moist=Math.max(0,Math.min(1,moist));
@@ -291,7 +303,7 @@ function mlZone(u,v,o){
   const grass=(1-wood)*(1-sst(.3,.7,clay+sand+peat+silt))*(wl>ML_NONE+1?0:1)*(.6+.4*sst(.15,.5,moist))*(1-trk)*(1-.55*o.top*sst(.35,.6,fbm(u/50,v/50,2,973)));
   o.h=h;o.clay=clay;o.silt=silt;o.peat=peat;o.sand=sand;o.moist=moist;o.wl=wl;o.grass=Math.max(0,Math.min(1,grass));o.wood=wood;o.trail=99;
   o.strip=0;o.stripD=99;o.trk=trk;o.jmp=0;o.isle=0;o.lake=lake;o.lane=0;o.bogK=0;o.dc=1e9;
-  o.rv=0;o.rvD=1e9;o.rvW=0;o.rvS=0;o.slough=0;o.ck=ck;o.road=road;o.rk=rk;o.rd=rd;o.oxbow=0;return o;}
+  o.rv=0;o.rvD=1e9;o.rvW=0;o.rvS=0;o.slough=0;o.ck=ck;o.road=road;o.rk=rk;o.rd=rd;o.lot=lot;o.oxbow=0;return o;}
 const MLZ={};
 function mlBaseH(u,v){return mlZone(u,v,MLZ).h;}
 function mlMat(u,v,o){mlZone(u,v,o);o.mud=Math.max(o.silt,o.peat);o.rock=0;
@@ -343,7 +355,8 @@ function mlTrees(x0,z0,x1,z1,addTree){
 function mlPlace(u,v){const e=ML_E(u,v);if(e>752)return 'Outside';if(e>724)return 'The bank';
   const o=mlZone(u,v,{});
   if(Math.max(Math.abs(u-ML_PITS.u)/ML_PITS.a,Math.abs(v-ML_PITS.v)/ML_PITS.b)<1.1)return 'The Paddock';
-  if(o.road>.5){mlNear2(u,v,MLRQ);if(MLRQ.n>=0)return ML_ROADS[MLRQ.n].name;}
+  if(o.lot>.5)return 'The Drift Lot';
+  if(o.road>.5){mlNear2(u,v,MLRQ);if(MLRQ.n>=0)return ML_ROADS[MLRQ.n].label;}
   if(o.lake===1)return 'The Lake';if(o.lake===2)return 'The Tarn';
   if(o.ck)return 'The Stream';
   if(Math.hypot(u-ML_PASS.u,v-ML_PASS.v)<160)return 'The Pass';

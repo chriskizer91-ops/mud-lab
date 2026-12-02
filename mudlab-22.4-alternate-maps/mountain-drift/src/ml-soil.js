@@ -486,6 +486,30 @@ function mlStamp(t,w,dt,S,W){
   if(S.slump>0||S.spring>0||peat>.3)for(const T of touched)MLS.act.set(T,mlNow()+9);
   MLS.stat.dug+=dug*C*C;return dug*C*C;
 }
+/* ---------- (The Mountain 4) A TYRE SLIDING ON ASPHALT: SMOKE AND A BLACK MARK. Nothing of the driving: only what is
+   seen. How fast the tyre's patch is sliding over the road is its spin (or its lock) and its sideways speed together;
+   from 2.5 m/s it smokes (soft pale puffs, the engine's own kind, that grow and thin: more the faster it slides and
+   the harder it is pressed down) and from 3 m/s it leaves rubber: the soil's own "pressed" mark under the patch,
+   which the ground's shader paints near black on asphalt (src/ml-look.glsl). A wet tyre, or one in water, does
+   neither. The marks stay until CLEAR ALL RUTS ---------- */
+function mlSkid(t,w,dt,wd){
+  if(wd>.01||w.mlWet>.5)return;
+  const cp=w.cp,R=w.R,p=t.p,v=t.v,Wv=t.w,ry=cp[1]-p[1],qx=cp[0]-p[0],qz=cp[2]-p[2],vx=v[0]+(Wv[1]*qz-Wv[2]*ry),vz=v[2]+(Wv[0]*ry-Wv[1]*qx);
+  let ux=w.f[0],uz=w.f[2];const fl=Math.hypot(ux,uz)||1;ux/=fl;uz/=fl;const rx=-uz,rz=ux,vlat=vx*rx+vz*rz,sl=Math.hypot(w.w*R-w.vl,vlat);
+  if(sl<2.5)return;
+  const load=Math.max(.3,Math.min(1.6,(w.Fz||0)/((t.c.mass||1500)*9.81/4)));
+  if(!reduce){const cap=fxCap(),n=fxCount(Math.min(26,(sl-2.5)*2.6)*load*LOOK.dust*dt);
+    for(let q=0;q<n&&FX.length<cap;q++){const b=.7+Math.random()*.16,s0=.2+Math.random()*.2,life=2.2+Math.random()*1.8;
+      FX.push({kind:'dust',x:cp[0]+(Math.random()-.5)*.3,y:cp[1]+.1,z:cp[2]+(Math.random()-.5)*.3,vx:vx*.25+(Math.random()-.5)*1.2,vy:.5+Math.random()*.9,vz:vz*.25+(Math.random()-.5)*1.2,
+        s:s0,s0,life,max:life,r:b,g:b,b:b*1.03,yaw:Math.random()*TAU});}}
+  if(sl<3)return;
+  const C=MLS.C,N=MLS.N,hw=(w.front?t.c.tyreW:t.c.tyreWR)*.5,hl=Math.min(.24,.1+R*.12),rad=Math.hypot(hl,hw)+C,pr=Math.round(Math.min(255,(110+(sl-3)*26)*Math.min(1,load)));
+  const i0=Math.max(2,Math.floor((cp[0]-rad-MLS.x0)/C)),i1=Math.min(N-3,Math.ceil((cp[0]+rad-MLS.x0)/C)),j0=Math.max(2,Math.floor((cp[2]-rad-MLS.z0)/C)),j1=Math.min(MLS.NZ-3,Math.ceil((cp[2]+rad-MLS.z0)/C));
+  const th2=2*Math.atan2(uz,ux),hc2=Math.round(127.5+127*Math.cos(th2)),hs2=Math.round(127.5+127*Math.sin(th2));
+  for(let j=j0;j<=j1;j++){const pz=MLS.z0+(j+.5)*C-cp[2];
+    for(let i=i0;i<=i1;i++){const px=MLS.x0+(i+.5)*C-cp[0];if(Math.abs(px*ux+pz*uz)>hl||Math.abs(px*rx+pz*rz)>hw)continue;
+      const T=mlTile(i>>6,j>>6,true),k=((j&63)<<6)|(i&63);if(T.pr[k]<pr){T.pr[k]=pr;T.dr[k*2]=hc2;T.dr[k*2+1]=hs2;mlDirtyT(T);}}}
+}
 /* ---------- the soft soils moving on their own: silt and wet sand slump back into their ruts, peat springs back ---------- */
 function mlSettle(dt){
   const now=mlNow(),L=[];for(const [T,until] of MLS.act){if(L.length>=5)break;L.push(T);}
@@ -875,7 +899,7 @@ function mlStepCar(dt,t){
     const wetSoil=W.moist*Math.max(W.silt+W.peat+W.clay*.6,.4);if(wd>.01||wetSoil>.55)w.mlWet=1;else w.mlWet=Math.max(0,w.mlWet-dt*(.04+.025*Math.abs(w.vl)));
     if(w.mlWdE>.03){const mv=Math.hypot(t.v[0],t.v[2])+Math.abs(wR-Math.abs(w.vl))*.4;w.mlWk=(w.mlWk||0)+mv*dt;
       if(w.mlWk>.7&&MLS.clock-MLWK.t>.11){w.mlWk=0;const tv=Math.hypot(t.v[0],t.v[2]);mlWake(w.cp[0],w.cp[2],Math.min(1,.35+mv*.16)*Math.min(1,wd/.1)*(t===GAME.car?1-.5*sst(1.2,3.5,tv):1),Math.sqrt(9.81*Math.max(.03,Math.min(wd,1))));}}
-    if(!(rk===2&&hard>.6)){mlStamp(t,w,dt,S,W);if(!reduce)mlThrow(t,w,dt,S,W,wd);}
+    if(!(rk===2&&hard>.6)){mlStamp(t,w,dt,S,W);if(!reduce)mlThrow(t,w,dt,S,W,wd);}else mlSkid(t,w,dt,wd);
     if(clayWet>.4&&roll>.2)GAME.dirt=Math.min(1,GAME.dirt+dt*.012*clayWet);}
   /* the belly in the mud (Mud Lab 6): sunk deeper than the body's underside sits above the tyres' bottoms, the axles and
      the floor plough the soil between the ruts; soft soil pushes back on them as on a blade (its stickiness over the

@@ -1,5 +1,31 @@
 # Changelog: The Mountain (working title)
 
+## mountain-drift-4 (Dec 2 2026): no dirt road, the Drift Lot, tyre smoke and tyre marks
+
+His words: "I think we should make all of the road gravel and asphalt and add a large parking lot sized drift area".
+
+- **Two surfaces.** The lower loop (the one round the Lake, past the Paddock) is asphalt now; the middle loop is still
+  gravel; the upper loop, over the Pass, still asphalt. On the screen the lower loop is the LAKE LOOP and the upper the
+  PASS LOOP (in the code their roads keep the names they were given, 'Dirt Loop' and 'Asphalt Loop'). One line decides
+  it (`mlRoadKind` in `src/ml-world.js`, and the same rule in `src/ml-look.glsl`).
+- **The Drift Lot**: a level sheet of asphalt 190 m by 240 m (about 620 by 790 ft) on the valley floor east of the
+  Lake, open along its south side onto the Lakeside Straight, across the road from the Paddock; a white line round
+  it. MENU > THINGS TO DO > THE DRIFT LOT sets you down on it.
+- **Tyre smoke and tyre marks on asphalt** (`mlSkid` in `src/ml-soil.js`; only what is seen, nothing of the driving): a
+  tyre whose patch slides over the road faster than 2.5 m/s (spinning, locked or sideways) smokes, and from 3 m/s it
+  leaves a black mark that stays until CLEAR ALL RUTS. The asphalt is a lighter grey than it was so the marks show.
+
+**Checked** (the test browser): the page builds (51.3 MB) and parses; no page errors; the old dirt road and the Drift
+Lot read asphalt under all four tyres; the Coupe on the Lot (42 mph, the steering and the handbrake for half a
+second, then throttle): the drift lamp lit, a trail of smoke, two black marks (17.7 m2 of marked road)
+(`docs/shots/mountain-drift-4-smoke-and-marks.png`); the Lot from above (`docs/shots/mountain-drift-4-drift-lot.png`).
+
+**Not checked**: his laptop or phone; how much smoke a long drift makes against the frame rate (the puffs share the
+engine's fixed budget of 360 at once, 220 on a phone); gravel (it throws stones and dust as before, no marks).
+
+**Known rough edges**: the Lot is bare: no cones, no painted circles; where it meets the Lakeside Straight the road
+tilts a little over its last few metres.
+
 ## mountain-drift-3 (Dec 2 2026): the Beacon 1.6, stock, Sleeper and Drift
 
 Three new cars, twelve vehicles in all. The Beacon is new to every one of his games: its models were made for this

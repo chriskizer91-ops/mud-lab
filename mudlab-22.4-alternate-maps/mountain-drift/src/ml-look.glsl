@@ -108,18 +108,18 @@ vec3 mlWoods(vec2 wp,float moist){
         vec3 cT=vec3(0.);
         if(cv>.004){vec3 cG=vec3(0.),cW=vec3(0.);if(wg>.004)cG=mlGrass(wp,moist,n1);if(wwd>.004)cW=mlWoods(wp,moist);cT=(cG*wg+cW*wwd)/max(cov,1e-3);}
         alb=mix(cSo,cT,cv);
-        alb=mlAlp(alb,wp,vP.y,1.-cv);
+        alb=mlAlp(alb,wp,vP.y,1.-cv);float mlAs=0.;
         /* (The Mountain) THE ROADS. s1.g is not silt on this map: it is how near the road's middle is (1 at it, 0 at
            12.75 m and beyond), so an edge is sharp between the world's 2.56 m dots. What a road is made of is where it
            is (src/ml-world.js mlRoadKind). Dirt is the soil itself, packed and a little paler. Gravel: stones of every
            size, paler and looser toward the edges, two darker wheel tracks. Asphalt: dark and fine grained, worn paler
            where the wheels run, a white line along each edge */
-        {float rd=(1.-s1.g)*12.75,ru=wp.x-3072.,rk=step(-992.,ru)+step(848.,ru),rhw=rk>1.5?9.2:rk>.5?8.:7.2,ron=smoothstep(rhw+.22,rhw-.22,rd);
+        {float rd=(1.-s1.g)*12.75,ru=wp.x-3072.,rk=ru<-992.||ru>=848.?2.:1.,rhw=rk>1.5?9.2:8.,ron=smoothstep(rhw+.22,rhw-.22,rd);
           if(ron>.003){vec3 rc;float g1=vn(wp*27.),g2=vn(wp*6.3+3.),trk=smoothstep(.75,.2,abs(abs(rd-rhw*.5)-.85));
-            if(rk>1.5){rc=vec3(.05,.051,.056)*(.72+.5*g1)*(.86+.28*g2)*(1.+.22*trk);rc=mix(rc,vec3(.62,.62,.6)*(.8+.3*g1),smoothstep(.11,.05,abs(rd-(rhw-.5))));}
+            if(rk>1.5){rc=vec3(.085,.086,.092)*(.72+.5*g1)*(.86+.28*g2)*(1.+.18*trk);rc=mix(rc,vec3(.62,.62,.6)*(.8+.3*g1),smoothstep(.11,.05,abs(rd-(rhw-.5))));}
             else if(rk>.5){float g3=vn(wp*61.+7.);rc=mix(vec3(.17,.16,.145),vec3(.5,.48,.44),g1*.6+g3*.4)*(.8+.35*g2)*(1.-.22*trk)*mix(1.,1.14,smoothstep(rhw-1.3,rhw,rd));rc=mix(rc,rc*.6,.6*smoothstep(.3,.8,moist));}
             else rc=alb*1.1+vec3(.012,.01,.006);
-            alb=mix(alb,rc,ron);}}
+            alb=mix(alb,rc,ron);mlAs=rk>1.5?ron:0.;}}
         /* big soft patches of lighter and darker ground, so a field isn't one flat colour from far off */
         alb*=.83+.2*vn(wp*.027+9.)+.14*vn(wp*.093+2.);
         /* past where the trees are drawn, the woods show as their canopy: from the Heron the woods are woods */
@@ -162,7 +162,7 @@ vec3 mlWoods(vec2 wp,float moist){
           if(mtw>.01){float mth=atan(md2.y,md2.x)*.5;vec2 mdv=vec2(cos(mth),sin(mth)),mdp=vec2(-mdv.y,mdv.x);float ms=dot(wp,mdv)/.068,mc=dot(wp,mdp)/.085;
             float mk=fract(ms+.5*mod(floor(mc),2.)),mlug=smoothstep(.08,.16,mk)*(1.-smoothstep(.5,.58,mk))*smoothstep(.06,.16,fract(mc))*(1.-smoothstep(.84,.94,fract(mc)));
             alb*=1.-.22*mlug*mtw;gG+=mdv*(smoothstep(.08,.16,mk)-smoothstep(.5,.58,mk))*.9*mtw;}
-          alb*=1.-.26*mpr;alb=mix(alb,cL*1.05,smoothstep(.008,.05,mberm)*(1.-mch)*.5*wlm*(1.-moist));
+          alb*=1.-mix(.26,.9,mlAs)*mpr;alb=mix(alb,cL*1.05,smoothstep(.008,.05,mberm)*(1.-mch)*.5*wlm*(1.-moist));
           alb*=1.-.22*smoothstep(.03,.22,mrut)*(1.-mch*.3);em*=1.-.3*smoothstep(.02,.2,mrut);
           spec=mix(spec,.1,mpr*.35);shin=mix(shin,20.,mpr*.35);
           /* wet tracks, drying over a minute and a half */

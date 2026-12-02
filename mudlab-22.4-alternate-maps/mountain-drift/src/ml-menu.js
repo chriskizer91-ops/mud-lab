@@ -31,12 +31,13 @@ function mlmDo(){const R=WG.mlX.roads,P=WG.mlPits,K=WG.mlX.lake,T=WG.mlX.tarn,
   /* (a spot on a road: the point of it nearest (u, v), facing the way the road is laid, or the other way) */
   at=(road,u,v,name,brief,back)=>{const RD=R.find(r=>r.name===road).pts;let i=0,bd=1e9;for(let k=0;k<RD.length-4;k++){const d=Math.hypot(RD[k][0]-u,RD[k][1]-v);if(d<bd){bd=d;i=k;}}
     const a=RD[i],b=RD[i+3];return {name,brief,u:a[0],v:a[1],yaw:Math.atan2(-(b[1]-a[1]),b[0]-a[0])+(back?Math.PI:0),exact:true};};
-  return [{name:'THE PADDOCK',u:P.u-40,v:P.v,yaw:0,exact:true,brief:'THE PADDOCK: BY THE LAKE, AT THE FOOT OF IT ALL. THE DIRT LOOP RUNS PAST'},
-    at('Dirt Loop',P.u,P.v-30,'DIRT LOOP','THE DIRT LOOP: 3.6 MILES THROUGH THE WOODS. THE STAIRCASE IS AHEAD'),
+  return [{name:'THE PADDOCK',u:P.u-40,v:P.v,yaw:0,exact:true,brief:'THE PADDOCK: BY THE LAKE, AT THE FOOT OF IT ALL. THE LAKE LOOP RUNS PAST, THE DRIFT LOT IS ACROSS THE ROAD'},
+    {name:'THE DRIFT LOT',u:WG.mlX.lot.u-60,v:WG.mlX.lot.v,yaw:0,exact:true,brief:'THE DRIFT LOT: 600 BY 800 FT OF LEVEL ASPHALT. HANDBRAKE AND STEER'},
+    at('Dirt Loop',P.u,P.v-30,'LAKE LOOP','THE LAKE LOOP: 3.6 MILES OF ASPHALT THROUGH THE WOODS. THE STAIRCASE IS AHEAD'),
     at('Dirt Loop',-1800,-215,'THE DROP','THE DROP: TWO HAIRPINS DOWN THE VALLEY\'S FIRST STEP'),
     at('Gravel Loop North',-850,-240,'GRAVEL LOOP','THE GRAVEL LOOP: 3.4 MILES, UP TO THE TREE LINE AND BACK'),
     at('Gravel Loop South',-300,210,'THE TUMBLE','THE TUMBLE: THREE WIDE HAIRPINS, DOWNHILL',1),
-    at('Asphalt Loop: Bottom Straight',888,0,'ASPHALT LOOP','THE ASPHALT LOOP: 4 MILES. THE HEADWALL IS ABOVE YOU: UP THE HAIRPINS, OVER THE PASS, DOWN THE DESCENT',1),
+    at('Asphalt Loop: Bottom Straight',888,0,'PASS LOOP','THE PASS LOOP: 4 MILES OF ASPHALT. THE HEADWALL IS ABOVE YOU: UP THE HAIRPINS, OVER THE PASS, DOWN THE DESCENT',1),
     at('Asphalt Loop',990,-292,'THE HAIRPINS','THE HAIRPINS: FOUR OF THEM, 340 FT UP THE HEADWALL'),
     at('Asphalt Loop',WG.mlX.pass.u,WG.mlX.pass.v,'THE PASS','THE PASS: 1,100 FT OVER THE LAKE. THE TOP OF IT ALL'),
     at('Asphalt Loop',1480,150,'THE DESCENT','THE DESCENT: FOUR WIDER HAIRPINS BACK DOWN THE HEADWALL'),

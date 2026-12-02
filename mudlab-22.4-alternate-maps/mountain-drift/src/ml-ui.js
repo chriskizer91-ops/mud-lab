@@ -29,7 +29,7 @@ function mlTitle(){
   const h=document.querySelector('#menu .mhead h1');if(h)h.innerHTML='The Mountain <small class="tagw">'+ML_BUILD+'</small>';
   document.title='Mud Lab: The Mountain';
   const d=document.createElement('div');d.id='mlTitle';
-  d.innerHTML='<div class="mlT"><small>Mud Lab 22.4 \u00b7 alternate map 3</small><h1>The Mountain</h1><p>A forest valley climbing 1,100 ft to an alpine pass. Three loops, dirt, gravel and asphalt, that join into one. Handbrake and steer: it drifts.</p>'+
+  d.innerHTML='<div class="mlT"><small>Mud Lab 22.4 \u00b7 alternate map 3</small><h1>The Mountain</h1><p>A forest valley climbing 1,100 ft to an alpine pass. Three loops of asphalt and gravel that join into one, and a drift lot by the Paddock. Handbrake and steer: it drifts.</p>'+
     '<div id="mlBtns"><button id="mlGo" type="button">Start</button><button id="mlOut" type="button">Bay</button></div></div><i>'+ML_BUILD+'</i>';
   /* (the game holds behind the title: nothing drawn under it (Mud Lab 6), so the soil's preparation gets the time) */
   document.body.appendChild(d);mlSuvTitle(d);mlrTitle(d);GAME.hold=true;
