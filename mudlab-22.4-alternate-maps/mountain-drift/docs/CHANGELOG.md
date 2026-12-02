@@ -1,5 +1,40 @@
 # Changelog: The Mountain (working title)
 
+## mountain-drift-3 (Dec 2 2026): the Beacon 1.6, stock, Sleeper and Drift
+
+Three new cars, twelve vehicles in all. The Beacon is new to every one of his games: its models were made for this
+level in the model library (salt-mini-plus `models/beacon*/`, from his three sheets), and its numbers are its own,
+added to the engine's tables (`../base/beacon-game.js`, `src/ml-beacon.js`); no other car and none of the engine's
+code is changed.
+
+| | Stock | Sleeper | Drift |
+| --- | --- | --- | --- |
+| Drive | front wheels (the first front-wheel-drive car in his games) | front wheels, limited-slip differential | rear wheels, a two-way differential |
+| Engine | 1.6 four | 1.6 turbo four | 2.5 turbo straight-six, set lengthways |
+| Power, measured in the page | 120 hp | 259 hp | 419 hp |
+| Weight | 1,010 kg | 1,040 kg | 1,060 kg |
+| Tyres | 185/70R14 all-season | 195/60R14 performance | 225/45R15, a tyre that lets go gently |
+| Full throttle from a stop on the asphalt: after 4 s, after 8 s | 30 mph, 55 mph | 43 mph, 80 mph | 51 mph, 98 mph |
+| Which tyres spun in that run | front | front | rear |
+| The detailed model (for the bay) | 903,604 triangles | 903,097 | 903,737 |
+| The play model drawn in the game | 48,423 | 52,251 | 51,929 |
+
+**Checked** (the test browser): the page builds (51.3 MB) and parses; a fresh start in each Beacon from the title: no
+page errors, drawn from its baked model, the other eleven parked on the Paddock; the numbers in the table.
+
+**Found and put right**: with the torque the models' file gave the two turbo engines, the engine's simulation made 486
+and 1,029 hp (it adds the boost, intake, exhaust and tune on top). Their torque is set in `src/ml-beacon.js` so they
+make the 260 and 420 hp intended.
+
+**Not checked**: his laptop or phone; how the three feel (the Stock should push wide in a bend, the Drift should hold a
+slide: nobody has driven them); drift mode's numbers for the Drift; the bay with a Beacon in it (the detailed models
+are made and saved but the game's bay does not load them yet: it will show the play model or the game's plain one);
+deep water; a rescue.
+
+**Known rough edges**: the play models' headlamps bake as dark blocky patches close up, and the Drift's front arch
+edge is ragged; the Drift's detailed model has a live rear axle where his sheet shows wishbones; twelve names on the
+big map lie over each other at the Paddock.
+
 ## mountain-drift-2 (Dec 2 2026): roads twice as wide, how high you are on the screen
 
 His words on Build 1, driven on his laptop at High (his pictures show 72 frames a second): "it runs smooth", "Drifting

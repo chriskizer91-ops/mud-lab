@@ -7,7 +7,8 @@ tracks can become one race track", "asphalt dirt and gravel roads", the cars and
 levels, "the difference is the surface you're driving on", drift "auto switches to that mode when you switch to this
 level".
 
-**Open `builds/mountain-drift-2.html`** (one self-contained page, 41 MB: nine vehicles' models are in it; Build 2:
+**Open `builds/mountain-drift-3.html`** (one self-contained page, 51 MB: twelve vehicles' models are in it; Build 3: the
+Beacon 1.6, stock, Sleeper and Drift. `builds/mountain-drift-2.html` is as it was: nine vehicles; Build 2:
 every road twice as wide, how high you are on the screen; `builds/mountain-drift-1.html` is as it was: roads 7 to 9 m
 wide, no height). It keeps its
 own saves. `docs/shots/map-2-plan.png` is the plan of the land and the roads. This first build is the land, the
@@ -87,10 +88,10 @@ coarse ground), with these changes:
   (`mountaindrift:`), the start at the Paddock.
 - `ml-truck.js`, `ml-suv.js`, `ml-recover.js`, `ml-menu.js`, `ml-keys.js`: the nine vehicles from one table
   (`ML_FLEET`), drift mode, Plus (below). `build.py`: one marked block for them at its end.
-- Not here yet: the new Beacon (its models are made: salt-mini-plus `models/beacon/`, `../base/beacon-baked.js`), the
-  races, tyre smoke and marks.
+- `ml-beacon.js`, `../base/beacon-game.js`: the Beacon 1.6 (Build 3; `docs/CHANGELOG.md`).
+- Not here yet: the Beacon's detailed models in the bay, the races, tyre smoke and marks.
 
-## Nine vehicles, drift mode, Plus
+## Twelve vehicles, drift mode, Plus
 
 | Vehicle | The engine's build | Drive | Its engine breathes at |
 | --- | --- | --- | --- |
@@ -103,6 +104,9 @@ coarse ground), with these changes:
 | Electric sedan | `ev` | 4WD, no engine | shuts down with water at 0.95 m |
 | Wedge | `wedge` | rear | 0.55 m |
 | Night Runner | `wedgeNR` | rear | 0.50 m |
+| Beacon 1.6 (new, Build 3) | `beacon` | front | 0.62 m |
+| Beacon Sleeper (new) | `beaconSleeper` | front | 0.58 m |
+| Beacon Drift (new) | `beaconDrift` | rear | 0.55 m |
 
 Each is the engine's own build, unchanged, drawn from its own baked play model (45,000 to 55,000 triangles). Pick one
 on the title (one at a time, the arrows step through them); the other eight stand in a row on the Paddock. MENU > THE

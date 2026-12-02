@@ -413,7 +413,8 @@ s = s[:i] + '<script>' + rd('base/truck-rock-mud-50k.js') + '\n' + rd('base/suv-
 #    the way the Group B's was), in a script of their own before the game's. The Rock & Mud's, the stock SUV's and the
 #    Group B's are in the line above, as on Rimrock Run. ANOTHER VEHICLE: its file in this list, and its row in
 #    ML_FLEET (src/ml-truck.js), which names the global the file sets. Each is 3.3 to 4.2 MB of the page.
-FLEET_BAKES = ['hatch-baked.js', 'coupe-baked.js', 'coupe-gt-baked.js', 'ev-baked.js', 'wedge-baked.js', 'wedge-nightrunner-baked.js']
+FLEET_BAKES = ['hatch-baked.js', 'coupe-baked.js', 'coupe-gt-baked.js', 'ev-baked.js', 'wedge-baked.js', 'wedge-nightrunner-baked.js',
+               'beacon-baked.js', 'beacon-sleeper-baked.js', 'beacon-drift-baked.js']
 _fi = s.index("<script>\n(()=>{\n'use strict';")
 s = s[:_fi] + '<script>' + '\n'.join(rd('base/' + f) for f in FLEET_BAKES) + '\n</script>\n' + s[_fi:]
 # (every global the fleet table names is in the page, and every baked file in the page is named by the table)
@@ -438,6 +439,11 @@ swap("if(mlIsStock(t))C.push([mlMode(t),t.low,PAL.amber]);", "if(MLSV.drift&&t.d
 # 5. EVERY PARKED VEHICLE NEAR YOU THROWS A SHADOW (src/ml-recover.js mlrShadows: those within 60 m), not only the nearest
 #    one: the Paddock's row is eight side by side.
 swap("{const o9=mlrShadow();if(o9)one(o9,true);}", "{for(const o9 of mlrShadows())one(o9,true);}")
+# 6. (The Mountain 3) THE BEACON 1.6, three new cars (stock, Sleeper, Drift) the engine never had: its own game file
+#    (../base/beacon-game.js: the body, the faces, the builds, the engines; it only adds to the engine's tables) and this
+#    level's running gear for it (src/ml-beacon.js: SUSP, HCG, RUNNING), put in right after the last cars the engine
+#    itself added (its 37_newbuilds), before anything reads the tables.
+swap("SURF_RR.salt=.016;SURF_RR.sand=.035;\n", "SURF_RR.salt=.016;SURF_RR.sand=.035;\n" + rd('base/beacon-game.js') + '\n' + rd('src/ml-beacon.js') + '\n')
 # <<< THE MOUNTAIN'S FLEET BLOCK ends
 # ====================================================================================================================
 os.makedirs(os.path.join(HERE, 'builds'), exist_ok=True); out = os.path.join(HERE, 'builds', NAME + '.html')

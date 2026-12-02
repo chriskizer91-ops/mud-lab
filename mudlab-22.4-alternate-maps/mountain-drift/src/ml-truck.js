@@ -37,7 +37,11 @@ const ML_FLEET=[
   {id:'coupeGT',build:'coupeGT',name:'COUPE GT',short:'COUPE GT',label:'Coupe GT',bake:'ML_COUPEGT',tyre:['slicks'],note:'REAR-WHEEL DRIVE, SLICKS',intake:[2,.5,.3,null]},
   {id:'ev',build:'ev',name:'ELECTRIC SEDAN',short:'ELECTRIC',label:'Electric Sedan',bake:'ML_EV',tyre:['265/35R21'],note:'TWO MOTORS, AWD, ONE GEAR',intake:[1,.95,0,null],electric:true},
   {id:'wedge',build:'wedge',name:'WEDGE',short:'WEDGE',label:'Wedge',bake:'ML_WEDGE',tyre:['245/50R16'],note:'MID-ENGINE V12, REAR-WHEEL DRIVE',intake:[-.6,.55,1,null]},
-  {id:'wedgeNR',build:'wedgeNR',name:'NIGHT RUNNER',short:'NIGHT RUNNER',label:'Night Runner',bake:'ML_WEDGENR',tyre:['285/35R18'],note:'TWIN-TURBO V12, REAR-WHEEL DRIVE',intake:[-.6,.5,1.1,null]}];
+  {id:'wedgeNR',build:'wedgeNR',name:'NIGHT RUNNER',short:'NIGHT RUNNER',label:'Night Runner',bake:'ML_WEDGENR',tyre:['285/35R18'],note:'TWIN-TURBO V12, REAR-WHEEL DRIVE',intake:[-.6,.5,1.1,null]},
+  /* (The Mountain 3) the Beacon 1.6, new: the stock one, the Sleeper, the Drift (../base/beacon-game.js, src/ml-beacon.js) */
+  {id:'beacon',build:'beacon',name:'BEACON 1.6',short:'BEACON',label:'Beacon 1.6',bake:'ML_BEACON',tyre:['185/70R14'],note:'FRONT-WHEEL DRIVE, 1.6 FOUR',intake:[1.2,.62,.3,null]},
+  {id:'beaconSleeper',build:'beaconSleeper',name:'BEACON SLEEPER',short:'SLEEPER',label:'Beacon Sleeper',bake:'ML_BEACONS',tyre:['195/60R14'],note:'FRONT-WHEEL DRIVE, 1.6 TURBO',intake:[1.2,.58,.3,null]},
+  {id:'beaconDrift',build:'beaconDrift',name:'BEACON DRIFT',short:'DRIFT',label:'Beacon Drift',bake:'ML_BEACOND',tyre:['225/45R15'],note:'REAR-WHEEL DRIVE, 2.5 TURBO SIX',intake:[1.2,.55,.3,null]}];
 const ML_ROW={},ML_BUILD_ROW={};for(const v of ML_FLEET){ML_ROW[v.id]=v;ML_BUILD_ROW[v.build]=v;}
 /* (a vehicle's row: by the engine's build it is, or the build its garage rig was laid over) */
 const mlRowOf=t=>t&&t.build&&!t.rt?ML_BUILD_ROW[t.build.kit||t.build.id]||null:null;
