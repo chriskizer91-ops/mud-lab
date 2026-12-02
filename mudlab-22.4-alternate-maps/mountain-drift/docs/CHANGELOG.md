@@ -1,5 +1,57 @@
 # Changelog: The Mountain (working title)
 
+## mountain-drift-7 (Dec 2 2026): the Summit (10,000 ft), the Leap, the mountains on the map
+
+His words: "a quick button to jump to the peak of that tallest 10,000-foot mountain", "a couple spots that maybe are
+obvious that you could jump off of and get like enough air to make it all the way back down to the valley ... or at
+least one place", "can we add this whole mountain into the map? Like, don't add anything to it except" those.
+
+- **The Summit**: one peak that is the highest ground anywhere, 10,000 ft exactly, level on top, 3.5 miles north of the
+  strip above the Cirque (`mlSummit` in `src/ml-world.js`). Its east, south and north sides are 36 to 54%; its west
+  side is steep (up to 90% over 50 m). Other tops that were over 10,000 ft (10,336 ft at the most, far out) are eased
+  to 9,838 ft at the most, never steeper.
+- **The Leap**: a spur from the mountainside toward the valley with a level asphalt runway on its crest, 30 m wide and
+  995 m long, at 3,700 ft, ending in a cliff 220 m outside the strip's north edge above the Cirque (`mlLeap`).
+  Painted dark with a white chevron every 40 m pointing at the lip and red and white stripes on its last 12 m; two
+  orange columns of light at the lip.
+- **The quick buttons**: MENU > THINGS TO DO: THE SUMMIT and THE LEAP are its first two rows; keys 1 and 2 (Free play
+  sets you down there; Real guides you). The screen names both places.
+- **The landing line**: after a long flight, how long in the air, how far out and how far down; each vehicle's longest
+  Leap kept beside the row.
+- **A soft-landing help, new and deliberate** (`mlLeapCushion` in `src/ml-leap.js`; outside the physics code). Without
+  it nearly every car tipped nose down over the lip, turned over for 13 seconds and landed on its roof at about 105
+  m/s straight down, and the Rock & Mud bounced 30 to 40 m back up. After 2 seconds with every wheel off the ground,
+  while it is more than 3 m up, the car's tumble is damped and it is turned square to the ground under it; in the last
+  few metres how fast it and the ground are closing is brought down to 6 m/s. Its speed across the ground is not
+  touched. It applies to any fall longer than 2 seconds anywhere, not only the Leap.
+- **The mountains on the map**: the map's button goes CLOSE UP, WHOLE MAP, MOUNTAINS (11.5 miles across: the strip,
+  the Summit, the Leap, the names, your arrow); the corner map shows the mountains outside the strip. Painted once,
+  a few rows a frame.
+
+**Measured** (the land in Node; the flights in the test browser's physics, speed set just before the lip)
+
+| Vehicle | Leaves the lip at | In the air | Out | Down | Afterwards |
+| --- | --- | --- | --- | --- | --- |
+| Rock & Mud | 56 mph | 13.2 s | 294 m | 712 m | on its wheels on the valley's inner slope ("The Cirque") |
+| Rock & Mud | 78 mph | 13.9 s | 420 m | 785 m | on its wheels |
+| Rock & Mud | 98 mph | 14.4 s | 538 m | 839 m | on its wheels at the foot of the slope |
+| Coupe | 58, 78, 99 mph | 13.1, 13.7, 14.3 s | 308, 427, 551 m | 719, 789, 841 m | on its wheels each time |
+
+Full throttle the whole runway: the Rock & Mud leaves at 202 mph, flies 14.9 s and 1,055 m and lands past the Tarn at
+about 120 mph (on its wheels once, rolled twice; RESET puts it right); the Coupe leaves at 159 mph and flies 868 m.
+The Cirque's level floor is reached from about 120 mph. The strip and the 140 m round it: unchanged (0 m).
+
+**Checked** (the test browser): the page builds (51.5 MB) and parses; no page errors; the two set-downs, the screen's
+names and heights (10,000 FT, 3,700 FT); the MOUNTAINS view at a laptop's and a phone's size; the painting about one
+second of work in all, never more than 11 ms at once; the ground's full shader still builds.
+
+**Not checked**: his laptop or phone; the Summit and the spur seen from the valley (the far land does not come in in
+the test browser); Real mode's guide to either place; the drive from the Summit down to the Leap (the mountainside
+between has spots of 69 to 75%).
+
+**Known rough edges**: one jump, not a couple; the MOUNTAINS view is mostly snow and grey, with straight bands where
+the land's own slopes crease; a flight's time includes the eased last metres (about half a second).
+
 ## mountain-drift-6 (Dec 2 2026): the mountains beyond the map, twice as big
 
 His words: "I would like for you to look into how the big mountain off of the map works ... can we make a mountain
