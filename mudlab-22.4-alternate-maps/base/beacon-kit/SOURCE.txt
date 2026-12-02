@@ -1,0 +1,23 @@
+THE BEACON'S STUDIO KIT FILES, FROZEN COPIES (for the bay: its Studio 2 models, built on the device)
+
+Copied unchanged from the model library, salt-mini-plus, commit ba6be9770ff93b91866cf7b21615c9f4799809c3
+("Beacon 1.6: the Sleeper and the Drift builds on the stock body ..."):
+
+  models/src/cars/beacon/         80 to 87 (its Studio car), 90 to 99 (its Studio 2)   ->  beacon/
+  models/src/cars/beacon-drift/   80, 91, 94                                          ->  beacon-drift/
+  models/src/cars/beacon-sleeper/ 80                                                  ->  beacon-sleeper/
+
+Left out: models/src/cars/beacon/00_game.js, the Beacon's game file. It is the same file, byte for byte, as
+../beacon-game.js, which the page already carries; build.py puts that one in the kit's place too.
+
+How they go into the page: mountain-drift/src/build.py, its block ">>> THE BEACON'S BAY BLOCK". The kit the engine
+carries for its bay (S2KIT_SRC) is the library's own files joined in the library's order (models/tools/kit.js: the
+game's builders, the Studio kit, then each car's folder in name order); the Beacon's three folders go where that order
+puts them, before the Coupe's.
+
+Every other file the Beacon's builds call (the game's builders, the Studio kit, the Coupe GT's flares) is in the
+engine's copy already, the same as at this commit (checked: every shared file there matches the library's, apart
+from the engine's own few lines that note the seats for its cockpit camera).
+
+To take a newer version from the library: copy the same files again, change the commit above, rebuild, and check the
+three Beacons in the bay.

@@ -446,6 +446,33 @@ swap("{const o9=mlrShadow();if(o9)one(o9,true);}", "{for(const o9 of mlrShadows(
 swap("SURF_RR.salt=.016;SURF_RR.sand=.035;\n", "SURF_RR.salt=.016;SURF_RR.sand=.035;\n" + rd('base/beacon-game.js') + '\n' + rd('src/ml-beacon.js') + '\n')
 # <<< THE MOUNTAIN'S FLEET BLOCK ends
 # ====================================================================================================================
+# >>> THE BEACON'S BAY BLOCK: THE THREE BEACONS IN THE BAY AS THEIR STUDIO 2 MODELS (../base/beacon-kit)
+# The engine's bay shows a car as its Studio 2: about 900,000 triangles, built on the device from the model library's
+# own source (its "kit", carried in the page as one long string, S2KIT_SRC, for a worker to run) while the bay waits.
+# It does that only for the cars it names (S2_KEYS); any other car stands in the bay as the game's own plain model.
+# Three swaps, all on text that is the engine's alone (nothing above touches it), none of them in the physics:
+# 1. THE BEACON'S KIT FILES INTO THE ENGINE'S KIT: its game file (../base/beacon-game.js, the same file the page
+#    already runs), then its three folders as frozen in ../base/beacon-kit (the library's commit is in its
+#    SOURCE.txt), each joined as the engine's kit joins its files, put where the library itself loads them: after the
+#    Studio kit, before the Coupe's folder (the car folders go in name order). The string is written as the engine
+#    wrote it (JSON, every character past plain ASCII as \u, and every < written as \u003c, so no file can end the script early).
+_kit_js = lambda t: json.dumps(t)[1:-1].replace('<', '\\u003c')
+BEACON_KIT = ['beacon', 'beacon-drift', 'beacon-sleeper']
+_bk = [rd('base/beacon-game.js')] + [rd('base/beacon-kit/%s/%s' % (d, f)) for d in BEACON_KIT for f in sorted(os.listdir(path('base/beacon-kit/' + d))) if f.endswith('.js')]
+_coupe_head = '\n;\n/* =====================================================================================\n   THE COUPE IN THE STUDIO: '
+swap(_kit_js(_coupe_head), _kit_js('\n;\n' + '\n;\n'.join(_bk) + _coupe_head))
+# 2. THE BAY BUILDS THE BEACONS' STUDIO 2: their three build ids added to the engine's list. On the road nothing
+#    changes: the one you drive is drawn from its baked play model (the swap near the top of this file keeps Studio 2
+#    off any vehicle ML_PLAY draws).
+swap("const S2_KEYS=['stock','sleeper','crawler','race','coupe','coupeGT','hatch','hatchB','wedge','wedgeNR'];",
+     "const S2_KEYS=['stock','sleeper','crawler','race','coupe','coupeGT','hatch','hatchB','wedge','wedgeNR','beacon','beaconSleeper','beaconDrift'];")
+# 3. THE LINE AT THE TOP OF THE BAY NAMES THE VEHICLE BY ITS OWN NAME. The engine names it by the garage's car and the
+#    build ("Studio 2 SUV Drift · 903,737 triangles" for the Beacon Drift: this level never changes the garage's car
+#    from the SUV); now it is the fleet table's name ("Studio 2 Beacon Drift · 903,737 triangles"), for every vehicle.
+swap("const i=APP.bi,k=s2Key(i),nm=k?carName({car:APP.car})+' '+BUILDS.find(b=>b.id===k).name:'';",
+     "const i=APP.bi,k=s2Key(i),nm=k?((ML_FLEET.find(v=>v.build===k)||{}).label||carName({car:APP.car})+' '+BUILDS.find(b=>b.id===k).name):'';")
+# <<< THE BEACON'S BAY BLOCK ends
+# ====================================================================================================================
 os.makedirs(os.path.join(HERE, 'builds'), exist_ok=True); out = os.path.join(HERE, 'builds', NAME + '.html')
 open(out, 'w', encoding='utf-8').write(re.sub(r"const ML_BUILD='[^']*';", "const ML_BUILD='%s';" % NAME, s, count=1))
 print('written', out, len(s))
