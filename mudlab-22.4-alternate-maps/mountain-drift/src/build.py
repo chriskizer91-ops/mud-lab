@@ -472,6 +472,25 @@ swap("const S2_KEYS=['stock','sleeper','crawler','race','coupe','coupeGT','hatch
 swap("const i=APP.bi,k=s2Key(i),nm=k?carName({car:APP.car})+' '+BUILDS.find(b=>b.id===k).name:'';",
      "const i=APP.bi,k=s2Key(i),nm=k?((ML_FLEET.find(v=>v.build===k)||{}).label||carName({car:APP.car})+' '+BUILDS.find(b=>b.id===k).name):'';")
 # <<< THE BEACON'S BAY BLOCK ends
+# >>> THE MOUNTAIN'S RACES BLOCK: TWELVE RACES AGAINST THE CLOCK (src/ml-race.js; the RACES page in src/ml-menu.js)
+# Everything the races need from the page is in this one block, after all the rest, made on the page as the lines above
+# have left it. None of it is in the physics, the roads, the world, the soil or the ground's shader.
+# --------------------------------------------------------------------------------------------------------------------
+# 1. THE RACES' CODE, after the rest of the level's, before the boot
+swap("/* =====================================================================================\n   THE BOOT: the dots",
+     rd('src/ml-race.js') + "\n/* =====================================================================================\n   THE BOOT: the dots")
+# 2. HELD ON THE START LINE until GO, as the engine holds the start of one of its own challenges: the brakes and the
+#    handbrake on, never long enough at a standstill to drop into reverse, the throttle free to rev the engine
+swap("  if(RACE.on&&RACE.hold)drive={steer:0,thr:drive.thr||0,brk:1,hb:1,nos:false};",
+     "  if(window.MLRC&&MLRC.hold)drive={steer:drive.steer||0,thr:drive.thr||0,brk:1,hb:1,nos:false,park:true};\n  if(RACE.on&&RACE.hold)drive={steer:0,thr:drive.thr||0,brk:1,hb:1,nos:false};")
+# 3. THE COLUMNS OF LIGHT: the engine's challenges' own, which this level never shows. During a race only, and only the
+#    race's: a tall gold one at the start and finish, one across the road at the next checkpoint, a dim one at the one
+#    after (src/ml-race.js mlrcMarks). Light only: nothing to hit
+swap("  if(DYB.dunes)return 0;", "  if(DYB.dunes&&!(window.MLRC&&MLRC.on))return 0;")
+swap("function chalMarks(out){\n", "function chalMarks(out){\n  if(window.MLRC&&MLRC.on){mlrcMarks(out);return;}\n")
+# 4. THE COURSE ON THE CORNER MAP while you race (src/ml-race.js mlrcMini; on the big map through mlvMap, no swap)
+swap("  mapArrow(x0+size/2,y0+size/2);\n", "  if(window.MLRC&&MLRC.on)mlrcMini(x0,y0,size);\n  mapArrow(x0+size/2,y0+size/2);\n")
+# <<< THE MOUNTAIN'S RACES BLOCK ends
 # ====================================================================================================================
 os.makedirs(os.path.join(HERE, 'builds'), exist_ok=True); out = os.path.join(HERE, 'builds', NAME + '.html')
 open(out, 'w', encoding='utf-8').write(re.sub(r"const ML_BUILD='[^']*';", "const ML_BUILD='%s';" % NAME, s, count=1))

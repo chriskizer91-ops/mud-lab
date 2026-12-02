@@ -46,7 +46,24 @@ straight across the valley that closes it (a rung). A short link on each side of
 | Gravel + Asphalt | 7.2 | The same, higher up |
 | All three | 10.2 | The outside of the whole ladder |
 
-Each also runs the other way: twelve races. **The races themselves are not built yet**: the roads are.
+Each also runs the other way: twelve races, against the clock (`src/ml-race.js`). In the game they are named by where
+they are, since the surfaces may change: LOWER LOOP, MIDDLE LOOP, UPPER LOOP, LOWER + MIDDLE, MIDDLE + UPPER, ALL THREE,
+each CLOCKWISE or ANTICLOCKWISE as seen on the map, north up.
+
+- MENU > RACES: six rows and a switch for which way round; each row its miles and the best time of the vehicle you
+  are in. Pick one: in Free play you are set on its start line; in Real the arrow leads you there and you are lined up
+  when you arrive.
+- The start and finish: the Lakeside Straight by the Paddock for any course that takes in the lower loop's long way
+  round; otherwise the middle of its own bottom straight. The other way round starts from the same line.
+- Held on the brakes, READY, 3, 2, 1, GO; one lap. A checkpoint about every 250 m (23 on a single loop, 66 on ALL
+  THREE), set where the road is straightest, to be driven through in order within the road's width and 8 m: a short
+  cut doesn't count. The arrow leads along the course to the next one; a column of light stands at the next two and a
+  tall gold one at the start and finish; the course is drawn on both maps. Miss one: the arrow points back at it and a
+  line says so; the race goes on, and the finish doesn't count until it is driven through.
+- RESET in a race: back to the last checkpoint passed, facing along the course, the clock running (in Real, bogged or
+  drowned, RESET is as it always is there). MENU > LEAVE THE RACE ends it; so does being set down anywhere else or
+  changing vehicle.
+- Each vehicle's best on each race is kept (`mountaindrift:races`).
 
 What a road is made of is where it is (`mlRoadKind` in `src/ml-world.js`): dirt west of the lower links' middle, asphalt
 east of the upper links' middle, gravel between.
@@ -86,12 +103,13 @@ coarse ground), with these changes:
   asphalt's own numbers in place of the soil's, no stamping or throwing on asphalt; the roads' colours on the map.
 - `ml-look.glsl`: the roads painted (sharp edges from the distance to the road's middle); the high ground (`mlAlp`:
   grey stone above the trees, snow from about 1,050 ft).
-- `ml-menu.js`: this map's THINGS TO DO. `ml-ui.js`: the title. `build.py`: its own name and saves
+- `ml-menu.js`: this map's THINGS TO DO and RACES (`ml-race.js`: the races; `build.py`: one marked block for them at its
+  end). `ml-ui.js`: the title. `build.py`: its own name and saves
   (`mountaindrift:`), the start at the Paddock.
 - `ml-truck.js`, `ml-suv.js`, `ml-recover.js`, `ml-menu.js`, `ml-keys.js`: the nine vehicles from one table
   (`ML_FLEET`), drift mode, Plus (below). `build.py`: one marked block for them at its end.
 - `ml-beacon.js`, `../base/beacon-game.js`: the Beacon 1.6 (Build 3; `docs/CHANGELOG.md`).
-- Not here yet: the Beacon's detailed models in the bay, the races, tyre smoke and marks.
+- Not here yet: the Beacon's detailed models in the bay, robot drivers to race against, tyre smoke and marks.
 
 ## Twelve vehicles, drift mode, Plus
 

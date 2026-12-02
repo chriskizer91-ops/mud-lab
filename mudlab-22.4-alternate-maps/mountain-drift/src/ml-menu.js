@@ -16,6 +16,11 @@
    (The Mountain) Nine vehicles: THE OTHER VEHICLES is a list, one row each (its name, how far off it stands); a tap
    on one opens it: what it is, GET IN, BRING IT HERE. And two switches on the list itself: PLUS for the vehicle you
    are in (src/ml-suv.js) and DRIFT MODE for all of them.
+   (The Mountain) RACES, at the top of the list: the twelve races (src/ml-race.js), six rows and a switch for which way
+   round, each row its miles and the best time of the vehicle you are in. Pick one to race it (in Free play you are set
+   on its start line; in Real the arrow leads you there). While you race, LEAVE THE RACE is the first row, and the
+   arrow is the race's: along the course to the next checkpoint. (The trails' timed runs below are the first map's: this
+   map has no trails.)
    ===================================================================================== */
 const MLM={btn:null,panel:null,nav:null,gb:null,open:false,page:'main',car:'',guide:null,rescue:null,run:null,bank:null,sig:'',
   best:(()=>{try{return JSON.parse(localStorage.getItem('mountaindrift:runs')||'{}')||{};}catch(e){return {};}})()};
@@ -155,23 +160,30 @@ function mlmUI(){if(MLM.btn)return;
 #mlMenuP{position:fixed;z-index:62;top:calc(env(safe-area-inset-top) + 48px);left:calc(50% + 48vh + 8px);width:196px;max-width:calc(50vw - 48vh - 14px);max-height:calc(100vh - 58px);overflow-y:auto;display:flex;flex-direction:column;gap:4px}
 #mlMenuP button{text-align:left;padding:9px 12px;border-radius:10px;border:1px solid rgba(242,230,210,.3);background:rgba(20,14,9,.86)}
 #mlMenuP button.h{background:rgba(201,143,74,.9);color:#1d140a;border-color:transparent}
-#mlMenuP.k{width:300px}#mlMenuP.k button{padding:7px 12px}#mlMenuP button.n{border-style:dashed;background:rgba(20,14,9,.7);cursor:default;font-weight:500;letter-spacing:.03em}
+#mlMenuP.k{width:300px}#mlMenuP.k button{padding:7px 12px}#mlMenuP.k button.r{padding:5px 12px;line-height:1.2}#mlMenuP button small{display:block;margin-top:1px;font-size:11px;font-weight:500;letter-spacing:.04em;opacity:.8}#mlMenuP button.n{border-style:dashed;background:rgba(20,14,9,.7);cursor:default;font-weight:500;letter-spacing:.03em}
 @media (max-aspect-ratio:3/2){#mlMenu,#mlMenuP{left:calc(env(safe-area-inset-left) + 8px)}#mlMenuP{max-width:none}}
 @media (hover:hover) and (pointer:fine){#mlMenu{top:46px}#mlMenuP{top:86px;max-height:calc(100vh - 96px)}}
 #mlGuideB{position:fixed;z-index:61;left:calc(env(safe-area-inset-left) + 12px);top:calc(50% - 76px);font:600 12px system-ui,sans-serif;letter-spacing:.06em;padding:8px 14px;border-radius:999px;border:1px solid rgba(242,230,210,.4);background:rgba(20,14,9,.82);color:#f2e6d2;cursor:pointer}
 #mlNav{position:fixed;z-index:40;top:calc(env(safe-area-inset-top) + 96px);left:calc(env(safe-area-inset-left) + 96px);font:700 13px system-ui,sans-serif;letter-spacing:.06em;color:#f3c66a;text-shadow:0 1px 3px #000,0 0 6px rgba(0,0,0,.7);pointer-events:none;display:flex;align-items:center;gap:10px;white-space:pre}
+@media (hover:hover) and (pointer:fine){#mlNav{top:calc(22vh + 8px);left:20px}}
 #mlNav b{display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:21px solid #f3c66a;filter:drop-shadow(0 1px 2px #000)}`;document.head.appendChild(st);
   const b=MLM.btn=document.createElement('button');b.type='button';b.id='mlMenu';b.hidden=true;b.textContent='MENU ▾';
   const p=MLM.panel=document.createElement('div');p.id='mlMenuP';p.hidden=true;
   for(const el of [b,p]){el.addEventListener('pointerdown',e=>e.stopPropagation());}
   b.addEventListener('click',e=>{e.stopPropagation();MLM.open=!MLM.open;MLM.page='main';MLM.sig='';});
-  p.addEventListener('click',e=>{e.stopPropagation();const k=e.target&&e.target.dataset&&e.target.dataset.k;if(k)mlmPick(k);});
+  p.addEventListener('click',e=>{e.stopPropagation();const b=e.target&&e.target.closest&&e.target.closest('button'),k=b&&b.dataset.k;if(k)mlmPick(k);});
   const n=MLM.nav=document.createElement('div');n.id='mlNav';n.hidden=true;n.innerHTML='<b></b><span></span>';
   const g=MLM.gb=document.createElement('button');g.type='button';g.id='mlGuideB';g.hidden=true;g.textContent='OR GUIDE ME THERE';g.addEventListener('pointerdown',e=>e.stopPropagation());
   g.addEventListener('click',e=>{e.stopPropagation();const q=MLV.sel;if(!q)return;const G9=mlvGuideTo(q);mlmGuide(q.name,G9.x,G9.z);MLV.sel=null;if(MLV.jb)MLV.jb.hidden=true;mlmClose();});
   document.body.appendChild(b);document.body.appendChild(p);document.body.appendChild(n);document.body.appendChild(g);}
 function mlmClose(){MLM.open=false;MLM.page='main';MLKB.cap=null;APP.bigMap=false;}
 function mlmRows(){const t=GAME.car,o=MLR.other,R=[];
+  /* (The Mountain) the races (src/ml-race.js): which way round, then the six, each its miles and this vehicle's best;
+     the one you are racing lit. A second line in a row is drawn smaller */
+  if(MLM.page==='races'){const cw=MLM.rcw!==false,k=t&&!t.rt?mlSuvKind(t):MLSV.pick;R.push(['back','◂ BACK','h']);
+    R.push(['rdir','WAY ROUND: '+(cw?'CLOCKWISE':'ANTICLOCKWISE')+'  ⇄']);
+    for(const c of MLRC_COURSES){const b=MLRC.best[mlrcKey(c,cw,k)];R.push(['race:'+c.id,c.name+'\n'+mlrcMiles(c).toFixed(1)+' MI  ·  '+(b?'BEST '+mlrcClock(b,2):'NO TIME YET'),MLRC.on&&MLRC.c===c&&MLRC.cw===cw?'h r':'r']);}
+    return R;}
   if(MLM.page==='do'){R.push(['back','◂ BACK','h']);mlmDo().forEach((E,i)=>R.push(['do'+i,E.name+mlmMark(E)]));return R;}
   /* (The Mountain) the vehicles you are not in: one row each, in the fleet's order (its name, how far off it stands);
      a tap opens it. Eight rows and BACK fit a phone held sideways; more scroll */
@@ -189,6 +201,7 @@ function mlmRows(){const t=GAME.car,o=MLR.other,R=[];
   if(MLM.page==='keys'){R.push(['back','◂ BACK','h']);R.push(['knote',MLKB.note||'CLICK A ROW, THEN PRESS ITS NEW KEY']);
     for(const r of MLKB.rows)R.push(['key:'+r[0],MLKB.cap===r[0]?r[1]+': PRESS A KEY (ESC LEAVES IT)':r[1]+': '+mlkKeys(r[0]),MLKB.cap===r[0]?'h':'']);
     R.push(['kreset','RESET ALL KEYS','h']);return R;}
+  if(MLRC.on)R.push(['rleave','LEAVE THE RACE','h']);R.push(['races','RACES ▸','h']);
   if(t&&!t.rt){const k=mlSuvKind(t);R.push(['veh','THE OTHER VEHICLES ▸','h']);
     if(MLR.mode==='real'&&MLR.stuck)R.push(['home','A TOW HOME']);
     if(ML_BIG[k])R.push(['size','TYRE SIZE: '+ML_TYRE[k][MLSV.big[k]?1:0].replace('s',' IN')]);if(ML_TUNE[k].length>1)R.push(['tune','TUNE: '+mlTuneOf(k).name+' ▸']);
@@ -197,10 +210,12 @@ function mlmRows(){const t=GAME.car,o=MLR.other,R=[];
   R.push(['drift','DRIFT MODE: '+(MLSV.drift?'ON':'OFF')]);R.push(['grip','GRIP: '+(MLS.terra?'SOIL SCIENCE':'GAME')]);R.push(['rake','CLEAR ALL RUTS']);R.push(['todo','THINGS TO DO ▸','h']);
   /* (the keys' list only where there is a keyboard: a key has been pressed, or the pointer is a mouse) */
   if(MLKB.seen||matchMedia('(hover:hover) and (pointer:fine)').matches)R.push(['keys','KEYS ▸','h']);
-  if(MLM.guide)R.push(['stop',MLM.run?'END THE RUN':'STOP GUIDING']);return R;}
+  if(MLM.guide)R.push(['stop',MLM.run?'END THE RUN':MLM.guide.race?'STOP GOING TO THE START':'STOP GUIDING']);return R;}
 function mlmPick(k){MLM.sig='';const t=GAME.car;
   /* (a refusal is said where it can be read: the game's messages are drawn under the open map, so it closes first) */
   if((k==='size'||k==='air'||k==='plus'||k.slice(0,5)==='swap:'||k.slice(0,5)==='seat:')&&t&&!t.rt&&t.speed>1.5){mlmClose();say('STOP FIRST: YOU ARE STILL ROLLING',2.2);return;}
+  if(k==='races'){MLM.page='races';return;}if(k==='rdir'){MLM.rcw=MLM.rcw===false;return;}
+  if(k.slice(0,5)==='race:'){mlmClose();mlrcPick(k.slice(5),MLM.rcw!==false);return;}if(k==='rleave'){mlmClose();mlrcEnd('YOU LEFT THE RACE');return;}
   if(k==='veh'){MLM.page='veh';return;}if(k.slice(0,4)==='car:'){MLM.page='car';MLM.car=k.slice(4);return;}
   if(k==='plus'){mlmPlus();return;}if(k==='drift'){mlmDrift();return;}
   if(k==='tune'){MLM.page='tune';return;}if(k.slice(0,3)==='tn:'){mlmTune(k.slice(3));return;}
@@ -214,17 +229,19 @@ function mlmPick(k){MLM.sig='';const t=GAME.car;
 /* ---------- each frame ---------- */
 function mlmTick(t){mlmUI();const map=APP.bigMap&&GAME.state==='drive';
   if(!map&&MLM.open){MLM.open=false;MLM.page='main';}
-  if(MLKB.cap&&!(map&&MLM.open&&MLM.page==='keys'))MLKB.cap=null;MLM.panel.classList.toggle('k',MLM.page==='keys'||MLM.page==='tune'||MLM.page==='veh'||MLM.page==='car'||MLM.page==='do');
+  if(MLKB.cap&&!(map&&MLM.open&&MLM.page==='keys'))MLKB.cap=null;MLM.panel.classList.toggle('k',MLM.page==='keys'||MLM.page==='tune'||MLM.page==='veh'||MLM.page==='car'||MLM.page==='do'||MLM.page==='races');
   {const g=MLM.gb,on=map&&!!MLV.jb&&!MLV.jb.hidden&&!!MLV.sel;if(g.hidden===on)g.hidden=!on;}
   if(MLM.btn.hidden===map)MLM.btn.hidden=!map;const showP=map&&MLM.open;if(MLM.panel.hidden===showP)MLM.panel.hidden=!showP;
-  if(showP){const R=mlmRows(),sig=JSON.stringify(R);if(sig!==MLM.sig){MLM.sig=sig;MLM.panel.innerHTML=R.map(r=>'<button type="button" data-k="'+r[0]+'"'+(r[2]?' class="'+r[2]+'"':'')+'>'+r[1].replace(/&/g,'&amp;')+'</button>').join('');}}
+  if(showP){const R=mlmRows(),sig=JSON.stringify(R);if(sig!==MLM.sig){MLM.sig=sig;MLM.panel.innerHTML=R.map(r=>{const x=r[1].replace(/&/g,'&amp;').split('\n');return '<button type="button" data-k="'+r[0]+'"'+(r[2]?' class="'+r[2]+'"':'')+'>'+x[0]+(x[1]?'<small>'+x[1]+'</small>':'')+'</button>';}).join('');}}
   /* the rescue: done when the strap is off and the bogged SUV stands clear of its puddle */
   if(MLM.rescue){const R=MLM.rescue,o=R.o;if(!MLR.fleet.includes(o)){MLM.rescue=null;MLR.pin=null;}
     else if(!MLR.strap&&Math.hypot(o.p[0]-R.x,o.p[2]-R.z)>R.H.L+6){const s=GAME.time-R.t0;MLM.rescue=null;MLM.guide=null;MLR.pin=null;o.mlStuck=false;say('RESCUED IN '+mlmClock(s),5,PAL.gold);}}
   if(MLM.run&&t&&!t.rt&&GAME.state==='drive')mlmRunTick(t);
+  /* (The Mountain) a race: its clock, its checkpoints (src/ml-race.js); while it runs, the arrow is the race's */
+  if(typeof mlrcTick==='function')mlrcTick(t);
   /* the arrow: up is straight ahead of the SUV */
-  const G=MLM.guide,n=MLM.nav,show=!!G&&!map&&GAME.state==='drive'&&!!t;if(n.hidden===show)n.hidden=!show;
+  const G=(typeof mlrcArrow==='function'&&mlrcArrow())||MLM.guide,n=MLM.nav,show=!!G&&!map&&GAME.state==='drive'&&!!t;if(n.hidden===show)n.hidden=!show;
   if(show){const dx=G.x-t.p[0],dz=G.z-t.p[2],d=Math.hypot(dx,dz),fx=t.M[0],fz=t.M[6],a=Math.atan2(-dx*fz+dz*fx,dx*fx+dz*fz),ft=m=>Math.round(m*3.281).toLocaleString('en-US')+' FT';
-    n.firstChild.style.transform='rotate('+a.toFixed(2)+'rad)';const tx=G.leg?G.name+'  '+ft(G.togo)+'  '+mlmClock(G.clock):G.name+'  '+ft(d);if(n.lastChild.textContent!==tx)n.lastChild.textContent=tx;
-    if(!G.leg&&d<16&&!(t.rt&&G.run)){MLM.guide=null;say(G.brief||('YOU ARE AT '+G.name),5);if(G.run)mlmRun(G.run.name,G.run.n,G.run.i);}}}
+    n.firstChild.style.transform='rotate('+a.toFixed(2)+'rad)';const tx=G.txt||(G.leg?G.name+'  '+ft(G.togo)+'  '+mlmClock(G.clock):G.name+'  '+ft(d));if(n.lastChild.textContent!==tx)n.lastChild.textContent=tx;
+    if(!G.leg&&d<16&&!(t.rt&&(G.run||G.race))){MLM.guide=null;if(G.race){mlrcLineUp(G.race);return;}say(G.brief||('YOU ARE AT '+G.name),5);if(G.run)mlmRun(G.run.name,G.run.n,G.run.i);}}}
 window.__mlm={mlmPlus,mlmDrift,MLM,mlmGuide,mlmGo,mlmDo,mlmRescue,mlmPick,mlmRows,mlmSize,mlmRun,mlmTune,mlmClear,MLJ,mljTick};
