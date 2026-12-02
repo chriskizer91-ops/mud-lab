@@ -1,5 +1,39 @@
 # Changelog: The Mountain (working title)
 
+## mountain-drift-5 (Dec 2 2026): twelve races against the clock, the Beacon's detailed models in the bay
+
+**The races** (`src/ml-race.js`, the RACES page in `src/ml-menu.js`). MENU > RACES: six courses, each clockwise or
+anticlockwise (the WAY ROUND switch): LAKE LOOP 3.6 miles, GRAVEL LOOP 3.5, PASS LOOP 4.2, LAKE + GRAVEL 6.6, GRAVEL +
+PASS 7.2, ALL THREE 10.2. Picking one sets you on its start line (the Lakeside Straight by the Paddock, or a loop's
+own Bottom Straight); READY, 3, 2, 1, GO with the car held; one lap. A checkpoint about every 250 m has to be crossed
+in order (a column of light at the next one, the arrow and the feet to it at the top left, the course drawn on both
+maps), so a short cut does not count: miss one and the arrow leads back to it. RESET puts you at the last checkpoint
+passed, the clock running. The time, and each vehicle's best for each race, kept on the device. LEAVE THE RACE in the
+MENU. No opponents yet: against the clock.
+
+**The bay**: each Beacon is its detailed model there (stock 903,604 triangles, Sleeper 903,097, Drift 903,737), the
+bonnet open on its own engine, built on the device from the model library's source (`../base/beacon-kit/`), as the
+bay does for the other cars. The bay's top line names the vehicle you picked.
+
+**Checked** (the test browser; by the two builders on their own copies, then the joined page here):
+- The joined page builds (51.5 MB), every script parses, a LAKE LOOP race picked in the Coupe: on the line, READY, the
+  clock, checkpoint 1 of 23, the course on the corner map, the run under way; no page errors
+  (`docs/shots/mountain-drift-5-race-start.png`).
+- The races, with a test robot in the Rock & Mud held to 40 mph: full laps of the upper loop (6:27 each way) and the
+  lower loop (5:31 each way), every checkpoint in order; a short cut refused (the race stayed on and pointed back at
+  checkpoint 13); the best kept and not overwritten by a slower lap; RESET to the last checkpoint with the clock
+  running; the RACES page at a phone's size, all six rows on the screen.
+- The bay: each Beacon's detailed model on screen in 16 to 31 seconds from the BAY button in the test browser (4 to 6
+  seconds of that the build itself), the hatch's and the Coupe's bay models unchanged, driving out of the bay still on
+  the play model, a phone's size showing the same full model.
+
+**Not checked**: his laptop or phone; a full lap of the middle, the two-loop and the all-three courses; a race in any
+vehicle but the Rock & Mud (and the Coupe's start here); Real mode's trip to a start line; the bay's other views with
+a Beacon, its dyno, a Plus Beacon; how much memory a Beacon's detailed model takes on a phone.
+
+**Known rough edges**: no opponents; the race's box can be overlapped for a moment by the game's long centred
+messages on a laptop; the course's line on the big map is thin.
+
 ## mountain-drift-4 (Dec 2 2026): no dirt road, the Drift Lot, tyre smoke and tyre marks
 
 His words: "I think we should make all of the road gravel and asphalt and add a large parking lot sized drift area".

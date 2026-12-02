@@ -17,11 +17,11 @@
    Lakeside Straight by the Paddock for any course that takes in the lower loop's long way round, else its own
    bottom straight's middle */
 const MLRC_COURSES=[
-  {id:'lower',name:'LOWER LOOP',start:'pad',roads:['Dirt Loop','Dirt Loop: Top Straight r']},
-  {id:'middle',name:'MIDDLE LOOP',start:'Gravel Loop: Bottom Straight',roads:['Gravel Loop North','Gravel Loop: Top Straight','Gravel Loop South r','Gravel Loop: Bottom Straight r']},
-  {id:'upper',name:'UPPER LOOP',start:'Asphalt Loop: Bottom Straight',roads:['Asphalt Loop','Asphalt Loop: Bottom Straight r']},
-  {id:'lowmid',name:'LOWER + MIDDLE',start:'pad',roads:['Lower Link North','Gravel Loop North','Gravel Loop: Top Straight','Gravel Loop South r','Lower Link South r','Dirt Loop r']},
-  {id:'midup',name:'MIDDLE + UPPER',start:'Gravel Loop: Bottom Straight',roads:['Gravel Loop North','Upper Link North','Asphalt Loop','Upper Link South r','Gravel Loop South r','Gravel Loop: Bottom Straight r']},
+  {id:'lower',name:'LAKE LOOP',start:'pad',roads:['Dirt Loop','Dirt Loop: Top Straight r']},
+  {id:'middle',name:'GRAVEL LOOP',start:'Gravel Loop: Bottom Straight',roads:['Gravel Loop North','Gravel Loop: Top Straight','Gravel Loop South r','Gravel Loop: Bottom Straight r']},
+  {id:'upper',name:'PASS LOOP',start:'Asphalt Loop: Bottom Straight',roads:['Asphalt Loop','Asphalt Loop: Bottom Straight r']},
+  {id:'lowmid',name:'LAKE + GRAVEL',start:'pad',roads:['Lower Link North','Gravel Loop North','Gravel Loop: Top Straight','Gravel Loop South r','Lower Link South r','Dirt Loop r']},
+  {id:'midup',name:'GRAVEL + PASS',start:'Gravel Loop: Bottom Straight',roads:['Gravel Loop North','Upper Link North','Asphalt Loop','Upper Link South r','Gravel Loop South r','Gravel Loop: Bottom Straight r']},
   {id:'all',name:'ALL THREE',start:'pad',roads:['Lower Link North','Gravel Loop North','Upper Link North','Asphalt Loop','Upper Link South r','Gravel Loop South r','Lower Link South r','Dirt Loop r']}];
 /* (how far apart the checkpoints are, about; how far past the road's edge a checkpoint still counts, m) */
 const MLRC_GAP=250,MLRC_M=8;

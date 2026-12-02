@@ -7,7 +7,8 @@ tracks can become one race track", "asphalt dirt and gravel roads", the cars and
 levels, "the difference is the surface you're driving on", drift "auto switches to that mode when you switch to this
 level".
 
-**Open `builds/mountain-drift-4.html`** (one self-contained page, 51 MB: twelve vehicles' models are in it; Build 4: no
+**Open `builds/mountain-drift-5.html`** (Build 5: twelve races against the clock, MENU > RACES; the Beacon's detailed models
+in the bay. Earlier builds are kept as they were.) Before it: `builds/mountain-drift-4.html`** (one self-contained page, 51 MB: twelve vehicles' models are in it; Build 4: no
 dirt road (the lower loop is asphalt), the Drift Lot by the Paddock, tyre smoke and tyre marks on asphalt: see
 `docs/CHANGELOG.md`, which is ahead of the tables below where they still say dirt. `builds/mountain-drift-3.html`: the
 Beacon 1.6, stock, Sleeper and Drift. `builds/mountain-drift-2.html` is as it was: nine vehicles; Build 2:
