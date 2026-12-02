@@ -1,5 +1,76 @@
 # Changelog: The Mountain (working title)
 
+## mountain-drift-1 (Dec 2 2026): the land, the roads, three surfaces, nine vehicles, drift mode, Plus
+
+The first build. What is in it: README. All checks in the test browser (software graphics) or with the map's own
+tools. **Nothing driven by hand, nothing seen on his laptop or phone.**
+
+**Passed**
+
+- The page builds (41.4 MB) and every script in it parses.
+- A fresh start in each of the nine vehicles, picked with the title's arrow at a phone's size (`tools/fleet-test.py
+  starts`): all nine start at the Paddock with no page errors, each drawn from its own baked model with its three
+  pictures loaded, the other eight parked in their row.
+- The three surfaces under the Rock & Mud's tyres (set down on each, then 3 seconds at six tenths throttle, 0 to 53 mph):
+
+  | Road | What the tyres were told | Ground churned | Deepest rut |
+  | --- | --- | --- | --- |
+  | Asphalt Loop's Bottom Straight | asphalt, all four | none | none |
+  | Gravel Loop's Bottom Straight | gravel, all four | 29 m2 | no deeper than where it was set down |
+  | Dirt Loop's Top Straight | dirt, all four | 28 m2 | 5.7 cm |
+
+- The roads (`node tools/probe.js`): Dirt Loop 3.6 miles, Gravel Loop 3.5, Asphalt Loop 4.2, all three 10.2. None
+  steeper than 10.2% over 40 m. Tightest bends 16 m (the Staircase) and 20 m (the Hairpins). Deepest cut 12 m, highest
+  fill 13 m.
+- From the vehicles' own checks (run on the vehicles' working copy before it was joined to the roads; the joined
+  page's nine starts are the line above): the title fits a phone held sideways with START on the screen for all nine;
+  getting into a parked vehicle where it stands; Plus and drift mode switched from the MENU and remembered; the
+  handbrake reaching the game from Space, a (stand-in) gamepad and the phone's E-BRAKE; the electric sedan's HUD, its
+  own sound, a tow on the strap.
+
+**Drift mode, measured** (physics only, on the engine's own endless level asphalt: 45 mph, the steering held at 70%,
+the handbrake for 1 second with no throttle, then full throttle for 5 seconds):
+
+| Vehicle | Drift mode on | Drift mode off |
+| --- | --- | --- |
+| Coupe | No spin (most it slid: 65 degrees); the handbrake took it down to walking pace and the helper let go | Spun right round |
+| Wedge | Went past 90 degrees, caught it again: not steady | Spun right round |
+| Group B | Held 22 to 27 degrees at 48 mph to the end | Spun |
+| Stock SUV | Held, then rolled over when the helper took hold a second time | Slid 69 degrees and straightened |
+
+With a short tug of the handbrake (0.4 s) in place of a full second: the electric sedan held 22 degrees for all 5
+seconds, the Coupe held 16 to 36 degrees for 2 seconds. The Rock & Mud rolls over at 45 mph with the handbrake and
+the steering, on or off. On the real roads (9 m wide) a Coupe with the helper holding was off the asphalt in about a
+second with the steering held at 70%: it wants driving, and nobody has driven it yet.
+
+**Plus, measured** (the engine's own speed test; without, then with):
+
+| Vehicle | Power | 0 to 60 | Top speed |
+| --- | --- | --- | --- |
+| Coupe | 546, 628 hp | 4.7, 4.2 s | 205, 214 mph |
+| Stock SUV | 294, 338 hp | 7.9, 6.8 s | 133, 141 mph |
+| Group B | 500, 575 hp | 3.4, 3.2 s | 121, 139 mph |
+| Electric sedan | 751, 864 hp | 3.6, 3.6 s | 166, 191 mph |
+
+**Not checked**
+
+- His laptop, his phone, any frame rate, the sound. Eight parked vehicles add 23,000 to 37,000 triangles each: a
+  start frame at the Paddock drew about 490,000 to 520,000 triangles at a phone's size.
+- The long views: in the test browser the far land had not come in after four minutes.
+- A whole lap driven; a race (there are none yet).
+- Real mode, the winch, a rescue, deep water with the six new vehicles.
+- The bay's picture.
+
+**Known rough edges**
+
+- The scenery is Mud Lab's (straw grass, red dirt) with grey stone above the trees and snow from about 1,050 ft.
+- Junctions are plain: where a rung leaves a loop the two roads simply overlap.
+- No guard rails, kerbs, signs, centre lines, tyre smoke or tyre marks.
+- The Stream runs under each road it meets without a bridge or a culvert to see.
+- On the big map the eight parked vehicles' names lie over each other at the Paddock.
+- The deep-water messages talk of an intake and a choking engine for the electric sedan too.
+- The baked models' bolted wheel-arch flares are ragged close up (the bake's, as on the Group B).
+
 ## Before the first build (Dec 1 2026): the land, the roads, the three surfaces
 
 No numbered build yet. What exists and what was checked, all in the test browser (software graphics, a laptop-sized
