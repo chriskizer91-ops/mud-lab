@@ -148,7 +148,10 @@ async def drive(src, out):
 
 async def ui(src, out, size):
     os.makedirs(out, exist_ok=True); phone = size == 'm'; tag = 'phone' if phone else 'laptop'; res = {}
-    shot = lambda pg, n: pg.screenshot(path=os.path.join(out, '%s_%s.png' % (tag, n)))
+    # (a picture the software graphics cannot finish in three minutes is noted and the run goes on)
+    async def shot(pg, n):
+        try: await pg.screenshot(path=os.path.join(out, '%s_%s.png' % (tag, n)), timeout=180000)
+        except Exception as e: res.setdefault('pictures_not_taken', []).append(n); print('NO PICTURE', n, str(e)[:80], flush=True)
     async with async_playwright() as p:
         br = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=ARGS)
         ctx, pg, logs = await boot(br, (915, 412) if phone else (1280, 720), phone, src, [PAD]); await asyncio.sleep(2)

@@ -357,6 +357,8 @@ const mlrShadow=()=>{MLF.on=false;const o=MLR.other,t=GAME.car;return o&&t&&!MLR
 /* (The Mountain) every parked vehicle within 60 m of you throws a shadow: only the nearest did, and the rest of the
    Paddock's row stood on lit ground. Their coarse copies go into the shadow maps (src/build.py's fleet block) */
 const mlrShadows=()=>{MLF.on=false;const L=MLR.shL||(MLR.shL=[]),t=GAME.car;L.length=0;if(!t||MLR.off||GAME.state!=='drive')return L;
-  for(const o of MLR.fleet)if(Math.hypot(o.p[0]-t.p[0],o.p[2]-t.p[2])<60)L.push(o);return L;};
+  /* (on a phone's tier only those within 30 m: the engine's coarse copy of a car is 23,000 to 37,000 triangles, and
+     each shadow map a vehicle falls in draws it again) */
+  const r=GFX.level==='mobile'?30:60;for(const o of MLR.fleet)if(Math.hypot(o.p[0]-t.p[0],o.p[2]-t.p[2])<r)L.push(o);return L;};
 /* (for the tests: no other SUV, nothing hooked) */
 window.__mlr={reset:()=>resetCar(),mlrOf,mlrPick,MLR,MLF,mlrSeat,mlrBring,mlrHome,mlrHookUp,mlrUnhook,mlrTree,mlrShore,mlrTrees,mlrReach,mlrMake,mlrFirm,mlrAirSet,mlrAirNext,ML_AIRS,mlrSlot,testClear(){MLR.other=null;MLR.fleet=[];MLR.pin=null;MLR.made=true;MLR.todo=null;MLR.winch=null;MLR.strap=null;MLR.pull=null;MLR.stuck=false;MLR.stuckT=0;MLR.rescue=-1;}};
