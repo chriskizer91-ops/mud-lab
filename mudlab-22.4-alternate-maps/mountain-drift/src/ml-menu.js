@@ -36,7 +36,10 @@ function mlmDo(){const R=WG.mlX.roads,P=WG.mlPits,K=WG.mlX.lake,T=WG.mlX.tarn,
   /* (a spot on a road: the point of it nearest (u, v), facing the way the road is laid, or the other way) */
   at=(road,u,v,name,brief,back)=>{const RD=R.find(r=>r.name===road).pts;let i=0,bd=1e9;for(let k=0;k<RD.length-4;k++){const d=Math.hypot(RD[k][0]-u,RD[k][1]-v);if(d<bd){bd=d;i=k;}}
     const a=RD[i],b=RD[i+3];return {name,brief,u:a[0],v:a[1],yaw:Math.atan2(-(b[1]-a[1]),b[0]-a[0])+(back?Math.PI:0),exact:true};};
-  return [{name:'THE PADDOCK',u:P.u-40,v:P.v,yaw:0,exact:true,brief:'THE PADDOCK: BY THE LAKE, AT THE FOOT OF IT ALL. THE LAKE LOOP RUNS PAST, THE DRIFT LOT IS ACROSS THE ROAD'},
+  /* (The Mountain 7) first, his two: the top of the highest mountain, and the Leap (src/ml-leap.js mlLeapPose) */
+  return [Object.assign({name:'THE SUMMIT',brief:'THE SUMMIT: 10,000 FT, THE TOP OF IT ALL. THE LEAP IS 3 MILES SOUTH, DOWNHILL'},mlLeapPose('THE SUMMIT')),
+    Object.assign({name:'THE LEAP',jump:1,brief:'THE LEAP: 3,000 FT OF RUNWAY, 2,800 FT OVER THE CIRQUE. FLOOR IT OFF THE END'},mlLeapPose('THE LEAP')),
+    {name:'THE PADDOCK',u:P.u-40,v:P.v,yaw:0,exact:true,brief:'THE PADDOCK: BY THE LAKE, AT THE FOOT OF IT ALL. THE LAKE LOOP RUNS PAST, THE DRIFT LOT IS ACROSS THE ROAD'},
     {name:'THE DRIFT LOT',u:WG.mlX.lot.u-60,v:WG.mlX.lot.v,yaw:0,exact:true,brief:'THE DRIFT LOT: 600 BY 800 FT OF LEVEL ASPHALT. HANDBRAKE AND STEER'},
     at('Dirt Loop',P.u,P.v-30,'LAKE LOOP','THE LAKE LOOP: 3.6 MILES OF ASPHALT THROUGH THE WOODS. THE STAIRCASE IS AHEAD'),
     at('Dirt Loop',-1800,-215,'THE DROP','THE DROP: TWO HAIRPINS DOWN THE VALLEY\'S FIRST STEP'),
@@ -139,16 +142,21 @@ function mljTick(t,dt){if(!t||t.rt||!WG.mlX||!WG.mlX.jumps){MLJ.a=null;MLJ.land=
   if(on){
     if(MLJ.a){const a=MLJ.a,d=Math.hypot(t.p[0]-a.x,t.p[2]-a.z);MLJ.a=null;
       /* (it left on its wheels, and not as a bounce in the two seconds after the last touchdown) */
-      if(a.t>=.7&&d>=9&&a.clear>=.3&&a.up>.6&&a.t0-MLJ.downT>2){const ft=Math.round(d*3.281);let j=a.j;
+      if(a.t>=.7&&d>=9&&a.clear>=.3&&a.up>.6&&a.t0-MLJ.downT>2){const ft=Math.round(d*3.281),dn=Math.round((a.y0-t.p[1])*3.281),f=n=>n.toLocaleString('en-US');let j=a.j;
         /* (a jump with a gap counts only if it came down on the far side of it) */
-        if(j){const J=WG.mlX.jumps.find(q=>q.name===j),s=(u-J.u)*J.dx+(v-J.v)*J.dz;if(J.g>3&&!(s*a.sg<0&&Math.abs(s)>J.g-1.5))j=null;}
-        MLJ.downT=GAME.time;MLJ.last={ft,air:+a.t.toFixed(2),jump:j};MLJ.land={t:0,ft,j};say('IN THE AIR '+a.t.toFixed(1)+' S: '+ft+' FT',2.8,PAL.gold);}}
+        if(j){const J=WG.mlX.jumps.find(q=>q.name===j);if(J){const s=(u-J.u)*J.dx+(v-J.v)*J.dz;if(J.g>3&&!(s*a.sg<0&&Math.abs(s)>J.g-1.5))j=null;}}
+        MLJ.downT=GAME.time;MLJ.last={ft,air:+a.t.toFixed(2),jump:j,down:dn};MLJ.land={t:0,ft,j};
+        /* (The Mountain 7) a long flight (the Leap, or off any cliff): how long, how far out and how far down */
+        if(a.t>=3||dn>=100)say((j==='THE LEAP'?'THE LEAP! ':'')+'IN THE AIR '+a.t.toFixed(1)+' S: '+f(ft)+' FT OUT, '+f(dn)+' FT DOWN',5,PAL.gold);
+        else say('IN THE AIR '+a.t.toFixed(1)+' S: '+ft+' FT',2.8,PAL.gold);}}
     /* (the jump whose ramp it is on: anywhere from the ramp's foot to its lip; Big Air's lip from either side) */
     WG.mlZone(u,v,MLJ.Z);MLJ.on=null;MLJ.sg=0;if(MLJ.Z.jmp){const J=WG.mlX.jumps[MLJ.Z.jmp-1],s=(u-J.u)*J.dx+(v-J.v)*J.dz,S=s<0?J.A:J.B,x=Math.abs(s)-J.g;if(x>-4&&x<Math.max(12,S.len+6)){MLJ.on=J.name;MLJ.sg=s<0?-1:1;}}
+    /* (The Mountain 7) the Leap's runway, to its lip and the 10 m past it where the back wheels touch last */
+    if(!MLJ.on&&WG.mlX.onLeap&&WG.mlX.onLeap(u,v-10))MLJ.on='THE LEAP';
     if(MLJ.land){const L=MLJ.land;L.t+=dt;if(t.M[4]<.5||t.mlDrowned)MLJ.land=null;
       else if(L.t>1.5){MLJ.land=null;if(L.j){const k=L.j+':'+mlSuvKind(t),was=MLJ.best[k]||0;
           if(L.ft>was){MLJ.best[k]=L.ft;try{localStorage.setItem('mountaindrift:jumps',JSON.stringify(MLJ.best));}catch(e){}say(L.j+': '+L.ft+' FT. '+(was?'YOUR LONGEST':'YOUR FIRST'),3.2,PAL.gold);}}}}}
-  else{if(!MLJ.a)MLJ.a={x:t.p[0],z:t.p[2],t:0,t0:GAME.time,clear:0,j:MLJ.on,sg:MLJ.sg||0,up:t.M[4]};const a=MLJ.a;a.t+=dt;a.clear=Math.max(a.clear,t.p[1]-(t.c.hcg||.8)-RANCH.W.heightAt(t.p[0],t.p[2]));}}
+  else{if(!MLJ.a)MLJ.a={x:t.p[0],z:t.p[2],y0:t.p[1],t:0,t0:GAME.time,clear:0,j:MLJ.on,sg:MLJ.sg||0,up:t.M[4]};const a=MLJ.a;a.t+=dt;a.clear=Math.max(a.clear,t.p[1]-(t.c.hcg||.8)-RANCH.W.heightAt(t.p[0],t.p[2]));}}
 /* (a run is over if you jump somewhere else, or are towed home) */
 function mlmEnd(){if(MLM.run){MLM.run=null;if(MLM.guide&&MLM.guide.leg)MLM.guide=null;}}
 const MLM_VJ=mlvJump;mlvJump=function(p){if(p.kind!=='do')mlmEnd();return MLM_VJ(p);};

@@ -221,13 +221,19 @@ const ML_PITS={u:-2340,v:374,a:70,b:20,lv:null};
    240 m on the valley's floor east of the Lake, open along its south side onto the Lakeside Straight, across the road
    from the Paddock; a white line round it */
 const ML_LOT={u:-2270,v:214,a:95,b:120,lv:null};
+/* (The Mountain 7) THE SUMMIT AND THE LEAP, beyond the strip: their shapes are in mlOuter's part below */
+const ML_SUM={u:1900,v:-6400,H:3048,r0:30,L:80};
+const ML_LEAP={u:2000,v0:-2070,v1:-990,H:1127.8,hw:15,side:1.5,face:8,back:300};
+const ML_TOP=2900,ML_TOPD=100;
 /* (what the game's other parts ask the world for that this map has none of: no Bog, no Hill Climb, no jumps) */
 const ML_BOG=null,ML_CLIMB=null;function mlClimbY(){return 0;}function mlClimbS(){return 0;}
-const ML_X={lot:ML_LOT,jumps:[],river:ML_RIVER,chain:ML_CHAIN,creek:ML_CREEK,roads:ML_ROADS,nodes:ML_NODES,butte:ML_BUTTE,look:ML_LOOK,lake:ML_LAKE,tarn:ML_TARN,pass:ML_PASS};
-/* the places for the map: name, where, what (for its mark), and 1 for the main places */
-const ML_PLACES=[['THE PADDOCK',ML_PITS.u,ML_PITS.v,'camp',1],['THE LAKE',ML_LAKE.u,ML_LAKE.v,'water',1],['LOWER WOODS',-1900,0,'hill',1],
+const ML_X={lot:ML_LOT,jumps:[],river:ML_RIVER,chain:ML_CHAIN,creek:ML_CREEK,roads:ML_ROADS,nodes:ML_NODES,butte:ML_BUTTE,look:ML_LOOK,lake:ML_LAKE,tarn:ML_TARN,pass:ML_PASS,sum:ML_SUM,leap:ML_LEAP,onLeap:(u,v)=>mlOnLeap(u,v)};
+/* the places for the map: name, where, what (for its mark), and 1 for the main places (2: on the map's MOUNTAINS view
+   too) */
+const ML_PLACES=[['THE SUMMIT',ML_SUM.u,ML_SUM.v,'hill',2],['THE LEAP',ML_LEAP.u,(ML_LEAP.v0+ML_LEAP.v1)/2,'camp',2],
+  ['THE PADDOCK',ML_PITS.u,ML_PITS.v,'camp',1],['THE LAKE',ML_LAKE.u,ML_LAKE.v,'water',2],['LOWER WOODS',-1900,0,'hill',1],
   ['UPPER WOODS',-300,0,'hill',1],['HIGH MEADOW',500,0,'hill',1],['THE HEADWALL',1150,-150,'hill',1],['THE HAIRPINS',1200,-540,'trail',1],
-  ['THE TARN',ML_TARN.u,ML_TARN.v,'water',1],['THE CIRQUE',2100,0,'hill',1],['THE PASS',ML_PASS.u,ML_PASS.v,'hill',1],
+  ['THE TARN',ML_TARN.u,ML_TARN.v,'water',1],['THE CIRQUE',2100,0,'hill',1],['THE PASS',ML_PASS.u,ML_PASS.v,'hill',2],
   ['THE DRIFT LOT',ML_LOT.u,ML_LOT.v,'camp',1],['LAKE LOOP',-2040,452,'trail'],['GRAVEL LOOP',60,460,'trail'],['PASS LOOP',1910,500,'trail']];
 /* ---------- quick nearest-line lookups: each line's segments in 32 m buckets ---------- */
 const ML_RVPAD=160;
@@ -337,8 +343,48 @@ function mlOuter(x,z,o){
   let h=A.h0+ML_CL+mlProf(uc,vc)+6+(.16+.3*up)*Math.min(sd,1800)+(120+340*up)*sst(400,3000,sd)*(.5+fbm(x/1600,z/1600,2,826));
   h+=u>0?(.35*Math.min(ed,1400)+380*sst(300,3200,ed)*(.5+fbm(x/1400+5,z/1400,2,828))):(.02*Math.min(ed,3000)+70*sst(400,3000,ed)*fbm(x/1200,z/1200,2,829));
   h+=3.2*(fbm(x/420,z/420,3,821)-.5)+1.1*(fbm(x/90,z/90,2,822)-.5)+(36+80*up)*(fbm(x/520,z/520,3,827)-.5)*sst(100,500,Math.max(sd,ed));
-  const bare=sst(.6,.72,fbm(x/55,z/55,3,823)),grass=Math.max(0,1-bare)*(.8+.2*vn(x/7,z/7,824));
-  o.h=h;o.grass=grass;o.rock=0;o.mud=0;o.salt=0;o.sand=0;o.code=grass>.5?SF.grass:SF.dirt;return o;}
+  /* (The Mountain 7) no mountain over 9,850 ft: the few tops that reached 10,360 are eased down, never steeper, so the
+     Summit is the highest; then the Summit and the Leap (below), each where it stands over the mountains */
+  if(h>ML_TOP)h=ML_TOP+ML_TOPD*Math.tanh((h-ML_TOP)/ML_TOPD);
+  h=mlSmax(h,mlSummit(u,v,x,z),40);const lp=mlLeap(u,v);h=mlSmax(h,lp,40);
+  const run=mlOnLeap(u,v)&&lp>h-.5;
+  const bare=sst(.6,.72,fbm(x/55,z/55,3,823)),grass=run?0:Math.max(0,1-bare)*(.8+.2*vn(x/7,z/7,824));
+  o.h=h;o.grass=grass;o.rock=0;o.mud=0;o.salt=0;o.sand=0;o.code=run?SF.asphalt:grass>.5?SF.grass:SF.dirt;o.leap=run?1:0;return o;}
+/* ---------- THE SUMMIT AND THE LEAP (The Mountain 7) ----------
+   His words, Dec 2: "a quick button to jump to the peak of that tallest 10,000-foot mountain", "a couple spots that
+   maybe are obvious that you could jump off of and get like enough air to make it all the way back down to the
+   valley", "don't add anything to it except a couple of places we could jump". Both are beyond the strip, in mlOuter:
+   each is a shape of its own, and the ground is the higher of it and the mountains, the seam between them rounded
+   over about 40 m (mlSmax), so nothing else of the mountains changes.
+   THE SUMMIT: a broad cone north of the Cirque, its top level and 66 m across at exactly 10,000 ft (3,048 m), its
+   east, south and north faces 36 to 46% (54% at the most over any 50 m with the rolling ground on them; the
+   mountains' own climb beside the Pass is 46%), its west face steeper (below), reaching down to the mountains 2 to
+   3 km out. It stands 5.6 km north of the strip: nearer, a cone no steeper than that would have swallowed the
+   valley's side down to the strip's edge (the ground rises 47% from there to about 4,600 ft, then gently). The few
+   tops beyond that reached 10,360 ft are eased down to under 9,850 (mlOuter, above).
+   THE LEAP: a spur off the mountainside, pointing south at the Cirque: a level asphalt runway 30 m wide and 995 m long
+   along its crest at 3,700 ft (1,127.8 m), joined at its back to the mountainside where the mountainside is that high;
+   its sides fall at 150%, its end is a cliff of 8 in 1 to the mountainside 580 m below, its lip 220 m out from the
+   strip. Off its lip at 60, 80 and 100 mph a car flies 13 to 14.5 s, 290, 420 and 550 m out and 710, 785 and 840 m
+   down: onto the valley's side under the strip's edge at 60, onto the Cirque's floor at 100 (src/ml-leap.js makes
+   that fall landable) */
+/* the higher of a and b, the seam rounded over k metres (no higher than either by more than k/4) */
+function mlSmax(a,b,k){const d=Math.abs(a-b);return d<k?Math.max(a,b)+(k-d)*(k-d)/(4*k):Math.max(a,b);}
+/* the Summit's cone: level to 30 m out, rounded over the next 80, then falling at 32 to 42% by which way you go down
+   (a slow wave round it: ridges and gullies), a little rolling ground on its sides. Its west face falls at up to 82%:
+   the mountains are low out there (1,800 ft north of the Lake), and a cone of 46% all round would have reached 7 km
+   out over them. The east, south and north faces are the ones to drive. From 4.2 km out (it has met the mountains
+   all round by 3.1 km) it dives under them, so it never comes up again where they fall away to the valley */
+function mlSummit(u,v,x,z){const S=ML_SUM,du=u-S.u,dv=v-S.v,r=Math.hypot(du,dv),d=Math.max(0,r-S.r0);if(r>9000)return -1e4;
+  const c=r>1?du/r:1,s=r>1?dv/r:0,sl=Math.max(.36,Math.min(.46,.41+.16*(fbm(c*.8+7.1,s*.8+3.3,2,841)-.5)))+.4*sst(-.3,1,-c),D=(d<S.L?d*d/(2*S.L):d-S.L/2)+.6*Math.max(0,r-4200);
+  return S.H-sl*D+sst(0,250,d)*(8*(fbm(x/300,z/300,3,842)-.5)+2*(fbm(x/90,z/90,2,843)-.5));}
+/* the Leap's spur: its crest level at H from its back to its lip; its sides falling at 150% either side of the 30 m
+   crest, its end at 8 in 1 south of the lip; north of the back it goes down into the mountainside (which stands over it
+   there) */
+function mlLeap(u,v){const L=ML_LEAP,a=Math.max(0,Math.abs(u-L.u)-L.hw),b=Math.max(0,v-L.v1),c=Math.max(0,L.v0-L.back-v);
+  return L.H-Math.max(L.side*a,L.face*b)-3*c;}
+/* (on the runway: the crest, from the back to the lip) */
+function mlOnLeap(u,v){const L=ML_LEAP;return Math.abs(u-L.u)<L.hw&&v>L.v0&&v<L.v1;}
 const MLM={};
 function mlCore(x,z,o){
   const A=ML_A,u=x-A.x,v=z-A.z,e=ML_E(u,v)-A.old;
@@ -358,7 +404,10 @@ function mlTrees(x0,z0,x1,z1,addTree){
     const pine=hs(Math.round(jx),Math.round(jz),864)<.35+.65*sst(20,60,o.W),sc=(.8+.55*hs(Math.round(jx*2),Math.round(jz*2),865))*(1-.35*sst(140,200,o.W));
     addTree(jx,jz,pine?3:hs(Math.round(jx),Math.round(jz),866)<.5?0:1,sc,1);}}
 /* the place's name for the screen */
-function mlPlace(u,v){const e=ML_E(u,v);if(e>752)return 'Outside';if(e>724)return 'The bank';
+function mlPlace(u,v){const e=ML_E(u,v);
+  /* (The Mountain 7) beyond the strip: the Summit's top, the Leap's spur, else the mountains */
+  if(e>752){if(Math.hypot(u-ML_SUM.u,v-ML_SUM.v)<250)return 'The Summit';const L=ML_LEAP;if(Math.abs(u-L.u)<L.hw+40&&v>L.v0-60&&v<L.v1+20)return 'The Leap';return 'Outside';}
+  if(e>724)return 'The bank';
   const o=mlZone(u,v,{});
   if(Math.max(Math.abs(u-ML_PITS.u)/ML_PITS.a,Math.abs(v-ML_PITS.v)/ML_PITS.b)<1.1)return 'The Paddock';
   if(o.lot>.5)return 'The Drift Lot';

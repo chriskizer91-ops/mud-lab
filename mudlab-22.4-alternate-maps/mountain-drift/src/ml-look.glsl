@@ -69,6 +69,16 @@ vec3 mlAlp(vec3 c,vec2 wp,float W,float bare,float ny){
   /* (The Mountain 6: snow does not lie on a steep face: from about one in three the stone shows through it, by one in
      two it is bare) */
   return mix(c,vec3(.8,.83,.9),sn*.94*smoothstep(.885,.95,ny));}
+/* (The Mountain 7) THE LEAP'S RUNWAY, so it reads as a jump from the mountain and from far off (src/ml-world.js
+   ML_LEAP: the crest 30 m wide from v -2,070 to its lip at -990, level at 1,127.8 m; q is (u, v), metres from the
+   strip's middle): dark asphalt, a white line along each edge, a big white chevron every 40 m pointing at the lip,
+   the last 12 m before the lip striped red and white across */
+vec3 mlLeapPaint(vec3 c,vec2 q,float y){
+  float a=abs(q.x-2000.);if(a>15.5||q.y<-2070.||q.y>-990.||y<1100.)return c;
+  float s=-990.-q.y,ch=fract((s-a*.9)/40.);vec3 w=vec3(.84,.84,.8),r=vec3(.075,.078,.085)*(.85+.3*vn(q*6.3));
+  float ln=smoothstep(13.6,13.9,a)*(1.-smoothstep(14.5,14.8,a)),cv=smoothstep(0.,.02,ch)*(1.-smoothstep(.16,.18,ch))*step(a,12.5)*step(30.,s);
+  r=mix(r,w,max(ln,cv));if(s<12.)r=fract(q.x/3.)<.5?vec3(.72,.1,.07):w;
+  return mix(c,r,1.-smoothstep(15.,15.5,a));}
 /* the woods' floor: leaf litter (warm brown, darker damp, the mud picture's twigs and bits as its grain), lighter
    dry leaves here and there, moss in soft patches where it's damp. No hard-edged blotches: they read as camouflage */
 vec3 mlWoods(vec2 wp,float moist){
@@ -202,7 +212,7 @@ vec3 mlWoods(vec2 wp,float moist){
 #endif
 #if !defined(PROBE)&&defined(MLSOIL)
       /* (The Mountain) the country beyond the strip is high ground too: the same stone and snow on it */
-      if(!mlIn)alb=mlAlp(alb,vP.xz,vP.y,.7,N.y);
+      if(!mlIn){alb=mlAlp(alb,vP.xz,vP.y,.7,N.y);alb=mlLeapPaint(alb,vP.xz-uMLo.xy-vec2(3072.,768.),vP.y);}
 #endif
 //@@ water
 #if !defined(PROBE)&&defined(MLSOIL)

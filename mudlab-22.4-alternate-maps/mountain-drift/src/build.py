@@ -492,6 +492,23 @@ swap("function chalMarks(out){\n", "function chalMarks(out){\n  if(window.MLRC&&
 swap("  mapArrow(x0+size/2,y0+size/2);\n", "  if(window.MLRC&&MLRC.on)mlrcMini(x0,y0,size);\n  mapArrow(x0+size/2,y0+size/2);\n")
 # <<< THE MOUNTAIN'S RACES BLOCK ends
 # ====================================================================================================================
+# >>> THE MOUNTAIN'S SUMMIT AND LEAP BLOCK: THE 10,000 FT SUMMIT, THE LEAP, THE MAP'S MOUNTAINS (src/ml-leap.js)
+# Their land is in src/ml-world.js (mlOuter), their painting in src/ml-look.glsl, the map's MOUNTAINS view in
+# src/ml-soil.js, THINGS TO DO and the landing's line in src/ml-menu.js: none of that needs a swap. What the page needs
+# besides is here, made on the page as the lines above have left it. None of it is in the physics.
+# --------------------------------------------------------------------------------------------------------------------
+# 1. THE CODE (src/ml-leap.js), after the races', before the boot
+swap("/* =====================================================================================\n   THE BOOT: the dots",
+     rd('src/ml-leap.js') + "\n/* =====================================================================================\n   THE BOOT: the dots")
+# 2. THE LANDING CUSHION: looked at before each of the physics' steps (the frame's loop, not the physics: src/ml-leap.js
+#    mlLeapCushion says what it does and why)
+swap("while(GAME.acc>=DT&&n<8){t.step(DT,drive);", "while(GAME.acc>=DT&&n<8){mlLeapCushion(t,DT);t.step(DT,drive);")
+# 3. TWO COLUMNS OF LIGHT AT THE LEAP'S LIP (src/ml-leap.js mlLeapMarks): the engine's columns, which this level shows
+#    only in a race; now always, and when no race is on they are the Leap's (none of the engine's own challenges)
+swap("  if(DYB.dunes&&!(window.MLRC&&MLRC.on))return 0;", "  if(DYB.dunes&&!(window.MLRC&&MLRC.on)&&!WG.mlA)return 0;")
+swap("  if(window.MLRC&&MLRC.on){mlrcMarks(out);return;}\n", "  if(window.MLRC&&MLRC.on){mlrcMarks(out);return;}\n  if(WG.mlA){mlLeapMarks(out);return;}\n")
+# <<< THE MOUNTAIN'S SUMMIT AND LEAP BLOCK ends
+# ====================================================================================================================
 os.makedirs(os.path.join(HERE, 'builds'), exist_ok=True); out = os.path.join(HERE, 'builds', NAME + '.html')
 open(out, 'w', encoding='utf-8').write(re.sub(r"const ML_BUILD='[^']*';", "const ML_BUILD='%s';" % NAME, s, count=1))
 print('written', out, len(s))

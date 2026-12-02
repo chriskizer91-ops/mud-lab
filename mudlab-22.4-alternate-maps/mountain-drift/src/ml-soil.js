@@ -1019,36 +1019,87 @@ function mlPaintMap(){
     const hx=MLS.cB[j*M+Math.min(M-1,i+1)]-MLS.cB[j*M+Math.max(0,i-1)],hz=MLS.cB[Math.min(MZ-1,j+1)*M+i]-MLS.cB[Math.max(0,j-1)*M+i],sh=Math.max(.6,Math.min(1.35,1+(hx+hz)*-.12));
     map[k]=pack(r*sh,g*sh,b*sh,255);}
   MLS.map=map;MLS.mapC=null;}
-/* the corner map and the big map read it (instead of the chunks you've seen) */
+/* (The Mountain 7) THE MOUNTAINS ON THE MAP. The strip's own picture (above) is only the strip: beyond it the maps were
+   plain green. This is the country round it, painted from mlOuter (src/ml-world.js) as the engine builds it: an 18.4 km
+   square (11.5 miles) from the Lake's hills to beyond the high corners, the Summit and the Leap in it, a dot every 18 m
+   (1,024 by 1,024), with the strip's own picture where the strip is. Its hills shaded as the strip's are; green low
+   down, grey stone above the trees, snow from about 1,400 ft except on steep faces (as src/ml-look.glsl paints them);
+   a line every 1,000 ft.
+   It takes about a million of the land's sums, so it is made a few rows at a time, a few milliseconds a frame (more
+   while the big map is open on it), only once the maps need it, then kept; smaller copies of it for the big map */
+const MLMP={N:1024,cu:2000,cv:-1000,span:18432,px:18,u0:0,v0:0,H:null,R:null,G:null,B:null,img:null,j:0,done:false,ver:0,mip:null,ms:0,slice:0,o:{}};
+MLMP.u0=MLMP.cu-MLMP.span/2;MLMP.v0=MLMP.cv-MLMP.span/2;
+function mlMtnStep(budget){const P=MLMP;if(P.done||!MLS.map||!WG.mlCore)return;const t0=performance.now(),N=P.N,N2=N+2,A=WG.mlA,px=P.px,o=P.o;
+  if(!P.H){P.H=new Float32Array(N2*N2);P.R=new Uint8Array(N*N);P.G=new Uint8Array(N*N);P.B=new Uint8Array(N*N);P.img=new Uint32Array(N*N);}
+  while(P.j<N2){const j=P.j,v=P.v0+(j-.5)*px;for(let i=0;i<N2;i++){WG.mlCore(A.x+P.u0+(i-.5)*px,A.z+v,o);P.H[j*N2+i]=o.h;}
+    /* (the row above this one has all its neighbours now: its colours) */
+    if(j>=2)mlMtnRow(j-1);P.j++;if(P.j%32===0||P.j===N2)P.ver++;if(performance.now()-t0>budget)break;}
+  const dt=performance.now()-t0;P.ms+=dt;P.slice=Math.max(P.slice,dt);if(P.j>=N2){P.done=true;mlMtnMips();P.ver++;}}
+function mlMtnRow(j){const P=MLMP,N=P.N,N2=N+2,H=P.H,px=P.px,v=P.v0+(j-.5)*px,X=WG.mlX,L=X.leap,M=MLS.NM;
+  for(let i=1;i<=N;i++){const k=j*N2+i,q=(j-1)*N+i-1,u=P.u0+(i-.5)*px;let r,g,b;
+    if(Math.abs(u)<3072&&Math.abs(v)<768){const c=MLS.map[Math.min(MLS.NMZ-1,Math.floor((v+768)/MLS.CM))*M+Math.min(M-1,Math.floor((u+3072)/MLS.CM))];r=c&255;g=c>>8&255;b=c>>16&255;}
+    else{const h=H[k],sx=(H[k+1]-H[k-1])/(2*px),sz=(H[k+N2]-H[k-N2])/(2*px),ny=1/Math.sqrt(1+sx*sx+sz*sz),n=((i*7+j*13)%5)*1.5;
+      /* (green, then stone above the trees, snow from about 1,050 ft lying fully by 1,400 except on a steep face) */
+      r=86+n;g=104+n;b=54;const st=sst(150,225,h),sn=sst(322,430,h)*sst(.885,.95,ny);
+      r+=(126-r)*st;g+=(124-g)*st;b+=(120-b)*st;r+=(196-r)*sn;g+=(202-g)*sn;b+=(214-b)*sn;
+      if(X.onLeap(u,v)&&h>L.H-2){r=38;g=40;b=46;}
+      /* (a line every 1,000 ft, darker every 5,000, so the heights read on a map that is mostly snow) */
+      const f=304.8,c0=Math.floor(h/f),c1=Math.floor(H[k+1]/f),c2=Math.floor(H[k+N2]/f);
+      const sh=Math.max(.5,Math.min(1.4,1-.9*(sx+sz)))*(c0!==c1||c0!==c2?(Math.max(c0,c1,c2)%5===0?.62:.8):1);r*=sh;g*=sh;b*=sh;}
+    P.R[q]=Math.min(255,r);P.G[q]=Math.min(255,g);P.B[q]=Math.min(255,b);P.img[q]=pack(r,g,b,255);}}
+/* (halves, for the big map: each dot the mean of four) */
+function mlMtnMips(){const P=MLMP;let n=P.N,R=P.R,G=P.G,B=P.B;P.mip=[P.img];
+  while(n>128){const m=n/2,r=new Uint8Array(m*m),g=new Uint8Array(m*m),b=new Uint8Array(m*m),im=new Uint32Array(m*m);
+    for(let j=0;j<m;j++)for(let i=0;i<m;i++){const a=2*j*n+2*i,q=j*m+i;r[q]=(R[a]+R[a+1]+R[a+n]+R[a+n+1])>>2;g[q]=(G[a]+G[a+1]+G[a+n]+G[a+n+1])>>2;b[q]=(B[a]+B[a+1]+B[a+n]+B[a+n+1])>>2;im[q]=pack(r[q],g[q],b[q],255);}
+    P.mip.push(im);n=m;R=r;G=g;B=b;}}
+/* the mountains' colour at (u, v) for a map of mpp metres a dot: the copy nearest that size, or (closer in than one of
+   its dots) the four nearest dots mixed; -1 where it isn't painted yet */
+function mlMtnAt(u,v,mpp){const P=MLMP;if(!P.img)return -1;let fi=(u-P.u0)/P.px-.5,fj=(v-P.v0)/P.px-.5;const N=P.N;
+  if(P.mip&&mpp>P.px*1.5){const l=Math.min(P.mip.length-1,Math.floor(Math.log2(mpp/P.px))),n=N>>l,i=Math.floor((u-P.u0)/P.px/(1<<l)),j=Math.floor((v-P.v0)/P.px/(1<<l));return i<0||j<0||i>=n||j>=n?-1:P.mip[l][j*n+i];}
+  if(fi<0||fj<0||fi>N-1||fj>N-1)return -1;const i=Math.min(N-2,fi|0),j=Math.min(N-2,fj|0);if(!P.done&&P.j<j+4)return -1;
+  if(mpp>=P.px)return P.img[Math.round(fj)*N+Math.round(fi)];
+  const ax=fi-i,az=fj-j,a=j*N+i,w0=(1-ax)*(1-az),w1=ax*(1-az),w2=(1-ax)*az,w3=ax*az,R=P.R,G=P.G,B=P.B;
+  return pack(R[a]*w0+R[a+1]*w1+R[a+N]*w2+R[a+N+1]*w3,G[a]*w0+G[a+1]*w1+G[a+N]*w2+G[a+N+1]*w3,B[a]*w0+B[a+1]*w1+B[a+N]*w2+B[a+N+1]*w3,255);}
+/* the corner map and the big map read it (instead of the chunks you've seen); beyond the strip, the mountains */
 function mlMapFill(X0,Y0,n,cx0,cz0,mpp,keep){
-  const M=MLS.NM,out=pack(70,82,52,255);{const a=Math.max(0,Y0),b=Math.min(BH,Y0+n);if(b>a)hMark(a,b);}
+  const M=MLS.NM,out=pack(70,82,52,255),A=WG.mlA;{const a=Math.max(0,Y0),b=Math.min(BH,Y0+n);if(b>a)hMark(a,b);}
+  /* (the strip's own picture where it is, unless the map is so far out that its dots would flicker: then the mountains'
+     copy of it) */
+  const own=mpp<8,px=(x,z)=>{const mi=Math.floor((x-MLS.x0)/MLS.CM),mj=Math.floor((z-MLS.z0)/MLS.CM);if(own&&mi>=0&&mj>=0&&mi<M&&mj<MLS.NMZ)return MLS.map[mj*M+mi];
+    const c=mlMtnAt(x-A.x,z-A.z,mpp);return c<0?(mi>=0&&mj>=0&&mi<M&&mj<MLS.NMZ?MLS.map[mj*M+mi]:out):c;};
+  /* (the mountains are painted once the maps show any of them: a few milliseconds a frame) */
+  if(!MLMP.done&&(keep||Math.abs(cx0-A.x)>3072-mpp*n/2||Math.abs(cz0-A.z)>768-mpp*n/2))mlMtnStep(keep&&MLMV.mtn?10:3);
   /* (the big map doesn't move: its picture made once for its size, then copied in a row at a time (Mud Lab 6: it was
      redrawn dot by dot every frame, 25 ms of a laptop's frame)) */
-  if(keep&&MLS.map){const key=n+','+cx0+','+cz0+','+mpp;let C=MLS.mapC;
-    if(!C||C.key!==key){const img=new Uint32Array(n*n);for(let j=0;j<n;j++){const z=cz0+(j+.5-n/2)*mpp,mj=Math.floor((z-MLS.z0)/MLS.CM);
-        for(let i=0;i<n;i++){const x=cx0+(i+.5-n/2)*mpp,mi=Math.floor((x-MLS.x0)/MLS.CM);img[j*n+i]=mi<0||mj<0||mi>=M||mj>=MLS.NMZ?out:MLS.map[mj*M+mi];}}
+  if(keep&&MLS.map){const key=n+','+cx0+','+cz0+','+mpp+','+MLMP.ver;let C=MLS.mapC;
+    if(!C||C.key!==key){const img=new Uint32Array(n*n);for(let j=0;j<n;j++){const z=cz0+(j+.5-n/2)*mpp;
+        for(let i=0;i<n;i++)img[j*n+i]=px(cx0+(i+.5-n/2)*mpp,z);}
       C=MLS.mapC={key,img};}
     const i0=Math.max(0,-X0),i1=Math.min(n,BW-X0);if(i1<=i0)return;
     for(let j=0;j<n;j++){const Y=Y0+j;if(Y<0||Y>=BH)continue;HB.set(C.img.subarray(j*n+i0,j*n+i1),Y*BW+X0+i0);}
     return;}
-  for(let j=0;j<n;j++){const Y=Y0+j;if(Y<0||Y>=BH)continue;const o=Y*BW+X0,z=cz0+(j+.5-n/2)*mpp,mj=Math.floor((z-MLS.z0)/MLS.CM);
-    for(let i=0;i<n;i++){const X=X0+i;if(X<0||X>=BW)continue;const x=cx0+(i+.5-n/2)*mpp,mi=Math.floor((x-MLS.x0)/MLS.CM);
-      HB[o+i]=mi<0||mj<0||mi>=M||mj>=MLS.NMZ?out:MLS.map[mj*M+mi];}}}
+  for(let j=0;j<n;j++){const Y=Y0+j;if(Y<0||Y>=BH)continue;const o=Y*BW+X0,z=cz0+(j+.5-n/2)*mpp;
+    for(let i=0;i<n;i++){const X=X0+i;if(X<0||X>=BW)continue;HB[o+i]=px(cx0+(i+.5-n/2)*mpp,z);}}}
 /* (Rimrock Run: CLOSE UP is a square the strip's whole width across, along the strip to where you are; WHOLE MAP all
    four miles of it, the main places' names only.) (Mud Lab 19) the big map at two scales. It opens as it always was, a mile across with every name on it, on the
    ground round where you are (the map has four times the ground now, and all of it at once is too small for its
    names on a phone); WHOLE MAP, a button beside it, shows all two miles with the main places' names only; CLOSE UP
    goes back. mlMapView(): which is showing, its middle (u, v) and how many metres it is across */
-const MLMV={open:false,whole:false,cu:0,cv:0,span:0,btn:null};
+/* (The Mountain 7) and a third, THE MOUNTAINS: the strip and the mountains round it, 11.5 miles across (MLMP above),
+   the Summit, the Leap and the high corners on it; the map's button goes CLOSE UP, WHOLE MAP, MOUNTAINS and round
+   again. Opened from more than 1,000 ft out beyond the strip, the map opens on it */
+const MLMV={open:false,whole:false,mtn:false,cu:0,cv:0,span:0,btn:null};
 function mlMapView(){const A=WG.mlA,V=MLMV,full=MLS.WS*1.03,near=MLS.WZ*1.06;
-  if(!V.open){V.open=true;const t=GAME.car,lim=MLS.WS/2-near/2;V.tu=t?Math.max(A.cu-lim,Math.min(A.cu+lim,t.p[0]-A.x)):0;V.tv=A.cv;}
-  if(V.whole){V.cu=A.cu;V.cv=A.cv;V.span=full;}else{V.cu=V.tu;V.cv=V.tv;V.span=near;}return V;}
-/* (is a place's name on the map as it is showing: in the close-up, the ones inside it; on the whole map, the main ones) */
-function mlMapHas(p,u,v){const V=MLMV;return V.whole?!!p:Math.max(Math.abs(u-V.cu),Math.abs(v-V.cv))<V.span/2*.97;}
+  if(!V.open){V.open=true;const t=GAME.car,lim=MLS.WS/2-near/2;V.tu=t?Math.max(A.cu-lim,Math.min(A.cu+lim,t.p[0]-A.x)):0;V.tv=A.cv;
+    V.mtn=!!t&&WG.mlE(t.p[0]-A.x,t.p[2]-A.z)-768>300;if(V.mtn)V.whole=false;}
+  if(V.mtn){V.cu=MLMP.cu;V.cv=MLMP.cv;V.span=MLMP.span;}else if(V.whole){V.cu=A.cu;V.cv=A.cv;V.span=full;}else{V.cu=V.tu;V.cv=V.tv;V.span=near;}return V;}
+/* (is a place's name on the map as it is showing: in the close-up, the ones inside it; on the whole map, the main ones;
+   on the mountains, the few marked for it (src/ml-world.js ML_PLACES)) */
+function mlMapHas(p,u,v){const V=MLMV,inb=Math.max(Math.abs(u-V.cu),Math.abs(v-V.cv))<V.span/2*.97;return V.mtn?p===2&&inb:V.whole?!!p&&inb:inb;}
 function mlMapBtn(){const V=MLMV;let b=V.btn;if(!b){b=V.btn=document.createElement('button');b.type='button';b.id='mlWhole';
     b.style.cssText='position:fixed;right:calc(50% + 48vh + 8px);top:calc(50% + 24px);z-index:62;font:600 13px system-ui,sans-serif;letter-spacing:.05em;padding:9px 16px;border-radius:999px;border:1px solid rgba(242,230,210,.4);background:rgba(20,14,9,.82);color:#f2e6d2;cursor:pointer';
-    b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();V.whole=!V.whole;if(typeof MLV!=='undefined'){MLV.sel=null;if(MLV.jb)MLV.jb.hidden=true;}});document.body.appendChild(b);}
-  const tx=V.whole?'CLOSE UP':'WHOLE MAP';if(b.textContent!==tx)b.textContent=tx;if(b.hidden)b.hidden=false;}
+    b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',e=>{e.stopPropagation();if(V.mtn){V.mtn=false;V.whole=false;}else if(V.whole){V.whole=false;V.mtn=true;}else V.whole=true;if(typeof MLV!=='undefined'){MLV.sel=null;if(MLV.jb)MLV.jb.hidden=true;}});document.body.appendChild(b);}
+  const tx=V.mtn?'CLOSE UP':V.whole?'MOUNTAINS':'WHOLE MAP';if(b.textContent!==tx)b.textContent=tx;if(b.hidden)b.hidden=false;}
 /* (The Mountain 2) HOW HIGH YOU ARE, for the screen: feet over the Lake, where the tyres stand (the vehicle's middle
    less how high that rides); the words are made again only when the number changes */
 const MLEV={ft:NaN,s:''};
@@ -1060,12 +1111,15 @@ function mlBigMap(){
   const toM=(u,v)=>[x0+size/2+(u-V.cu)/span*size,y0+size/2+(v-V.cv)/span*size];
   for(const [name,u,v,kind,big] of WG.mlPlaces){if(!mlMapHas(big,u,v))continue;const [a,b]=toM(u,v),col=kind==='trail'?pack(240,226,190,255):kind==='water'||kind==='ford'?PAL.cyan:kind==='camp'?PAL.gold:PAL.ink;
     if(kind!=='trail')hDisc(a,b,1.3,col);otxt3(name,a+3,b-6,col);}
+  /* (The Mountain 7) the Leap's runway, dark, its lip red, wherever the map shows it */
+  {const L=WG.mlX.leap,[a,b]=toM(L.u,L.v0),[c,d]=toM(L.u,L.v1),inn=(p,q)=>p>x0&&p<x0+size&&q>y0&&q<y0+size;
+    if(inn(a,b)&&inn(c,d)){const w=Math.max(.6,L.hw*2/span*size);for(let k=-w/2;k<=w/2;k+=.5)hLine(a+k,b,c+k,d,pack(34,36,42,255));hDisc(c,d,Math.max(.9,w*.6),pack(220,40,30,255));}}
   if(typeof mlvMap==='function')mlvMap(toM);
   /* (The Mountain 2: off the map, the arrow stands at the map's edge on the side you are, and a line says how far out) */
   const t=GAME.car;{let [a,b]=toM(t.p[0]-A.x,t.p[2]-A.z);const m=size/2-5,ca=Math.max(-m,Math.min(m,a-x0-size/2)),cb=Math.max(-m,Math.min(m,b-y0-size/2)),off=ca!==a-x0-size/2||cb!==b-y0-size/2;
-    mapArrow(x0+size/2+ca,y0+size/2+cb,1.3);if(off&&V.whole){const e=WG.mlE(t.p[0]-A.x,t.p[2]-A.z)-768;otxt3('YOU ARE OFF THE MAP: '+(e*3.281/5280).toFixed(1)+' MILES OUT',x0+size/2,y0+12,PAL.gold,1,'c');}}
+    mapArrow(x0+size/2+ca,y0+size/2+cb,1.3);if(off&&(V.whole||V.mtn)){const e=WG.mlE(t.p[0]-A.x,t.p[2]-A.z)-768;otxt3('YOU ARE OFF THE MAP: '+(e*3.281/5280).toFixed(1)+' MILES OUT',x0+size/2,y0+12,PAL.gold,1,'c');}}
   hFrame(x0-2,y0-2,size+4,size+4,pack(255,255,255,70));
-  otxt3(V.whole?'THE MOUNTAIN  ALL OF IT: 20,000 FT':'THE MOUNTAIN  5,300 FT OF ITS 20,000',x0+3,y0+3,PAL.ink);otxt3(GAME.touch?'TAP TO CLOSE':mlkName('map')+' TO CLOSE',x0+3,y0+size-8,PAL.dim);
+  otxt3(V.mtn?'THE MOUNTAINS ROUND IT: 11.5 MILES ACROSS'+(MLMP.done?'':'  (PAINTING '+Math.round(MLMP.j/(MLMP.N+2)*100)+'%)'):V.whole?'THE MOUNTAIN  ALL OF IT: 20,000 FT':'THE MOUNTAIN  5,300 FT OF ITS 20,000',x0+3,y0+3,PAL.ink);otxt3(GAME.touch?'TAP TO CLOSE':mlkName('map')+' TO CLOSE',x0+3,y0+size-8,PAL.dim);
   otxt3((MLS.terra?'GRIP: SOIL SCIENCE':'GRIP: GAME')+(GAME.touch?'':'  ('+mlkName('grip')+')'),x0+size-3,y0+size-8,MLS.terra?PAL.gold:PAL.cyan,1,'r');
   /* (on a phone, the switch for the grip under the map) */
   if(GAME.touch){let b=MLS.gripBtn;if(!b){b=MLS.gripBtn=document.createElement('button');b.type='button';b.id='mlGrip';
@@ -1094,6 +1148,6 @@ function mlSoilNote(){
   for(const ms of [1500,4500,9000])setTimeout(()=>{if(drv||MLS.prep<2)return;drv=true;if(P_LANDML&&P_LAND!==P_LANDML&&!MLS.noSoilFS&&GAME.state==='drive'){MLS.soilWait=true;
   /* (Mud Lab 20: the laptop's line is 128 letters, and a phone's screen holds about 105: it ran off both edges) */
   say(GAME.touch?'THE GROUND\'S DETAIL IS STILL BEING BUILT: PLAIN GROUND FOR A MOMENT':'THE GROUND\'S DETAIL IS STILL BEING BUILT BY THE GRAPHICS DRIVER: PLAIN GROUND UNTIL IT\'S READY (SLOW THE FIRST TIME ON A LAPTOP)',6);}},ms);}
-window.__ml={MLS,MLP,MLMV,MLWK,MLRP,mlStand,ML_INTAKE,mlUnder,mlUnderEnv,ML_T,mlStats,mlRake,mlGround,ML_SOIL,mlWeights,mlParams,mlGripToggle,mlBase,mlWL,land:()=>({cur:P_LAND&&P_LAND.name,soil:P_LANDML&&P_LANDML.ready,at:MLS.soilFS,no:MLS.noSoilFS})};
+window.__ml={MLS,MLP,MLMV,MLMP,mlMtnStep,MLWK,MLRP,mlStand,ML_INTAKE,mlUnder,mlUnderEnv,ML_T,mlStats,mlRake,mlGround,ML_SOIL,mlWeights,mlParams,mlGripToggle,mlBase,mlWL,land:()=>({cur:P_LAND&&P_LAND.name,soil:P_LANDML&&P_LANDML.ready,at:MLS.soilFS,no:MLS.noSoilFS})};
 /* the world's ground every 2.56 m made a slice at a time while the title is up */
 {let mlPrepE=0;const mlPrepT=setInterval(()=>{try{if(WG&&WG.mlA&&mlPrepStep(GAME.hold?20:MLS.pw?5:10))clearInterval(mlPrepT);}catch(e){if(++mlPrepE>3){console.warn('soil prep: '+(e&&e.message||e));clearInterval(mlPrepT);}}},25);}

@@ -14,7 +14,7 @@ function vn(x,z,s){const ix=Math.floor(x),iz=Math.floor(z),fx=x-ix,fz=z-iz,ux=fx
 function fbm(x,z,o,s){let t=0,a=.5,n=0;for(let i=0;i<o;i++){t+=a*vn(x,z,s+i*101);n+=a;x=x*2.03+17.3;z=z*2.03-9.1;a*=.5;}return t/n;}
 const rimAt=(x,z)=>0;
 `;
-  const post=`\nreturn {ML_A,ML_E,ML_CL,ML_NONE,ML_ROADS,ML_NODES,ML_CREEK,MLCK,ML_PITS,ML_LAKE,ML_TARN,ML_PASS,ML_PLACES,ML_X,mlLand,mlLandH,mlZone,mlMat,mlRoadY,mlNodeY,mlCreekInit,mlCore,mlOuter,mlPlace,mlTrees,mlLayerRows,SF,SURF};`;
+  const post=`\nreturn {ML_SUM,ML_LEAP,mlSummit,mlLeap,mlOnLeap,ML_A,ML_E,ML_CL,ML_NONE,ML_ROADS,ML_NODES,ML_CREEK,MLCK,ML_PITS,ML_LAKE,ML_TARN,ML_PASS,ML_PLACES,ML_X,mlLand,mlLandH,mlZone,mlMat,mlRoadY,mlNodeY,mlCreekInit,mlCore,mlOuter,mlPlace,mlTrees,mlLayerRows,SF,SURF};`;
   return new Function(pre+src+post)();
 }
 module.exports={load};
