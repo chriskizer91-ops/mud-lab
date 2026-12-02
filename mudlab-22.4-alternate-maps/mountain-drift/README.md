@@ -7,8 +7,10 @@ tracks can become one race track", "asphalt dirt and gravel roads", the cars and
 levels, "the difference is the surface you're driving on", drift "auto switches to that mode when you switch to this
 level".
 
-**No numbered build yet.** The first one will be `builds/mountain-drift-1.html`. `docs/shots/map-2-plan.png` is the plan
-of the land and the roads; `docs/shots/first-look-*.png` are from the test browser.
+**Open `builds/mountain-drift-1.html`** (one self-contained page, 41 MB: nine vehicles' models are in it). It keeps its
+own saves. `docs/shots/map-2-plan.png` is the plan of the land and the roads. This first build is the land, the
+roads, the three surfaces, nine vehicles, drift mode and the Plus button. The races, the Beacon, tyre smoke and marks
+come next.
 
 ## The strip, west to east
 
@@ -81,8 +83,47 @@ coarse ground), with these changes:
   grey stone above the trees, snow from about 1,050 ft).
 - `ml-menu.js`: this map's THINGS TO DO. `ml-ui.js`: the title. `build.py`: its own name and saves
   (`mountaindrift:`), the start at the Paddock.
-- Not here yet: the nine vehicles, drift mode and the Plus button (being built in a working copy), the new Beacon,
-  the races.
+- `ml-truck.js`, `ml-suv.js`, `ml-recover.js`, `ml-menu.js`, `ml-keys.js`: the nine vehicles from one table
+  (`ML_FLEET`), drift mode, Plus (below). `build.py`: one marked block for them at its end.
+- Not here yet: the new Beacon (its models are made: salt-mini-plus `models/beacon/`, `../base/beacon-baked.js`), the
+  races, tyre smoke and marks.
+
+## Nine vehicles, drift mode, Plus
+
+| Vehicle | The engine's build | Drive | Its engine breathes at |
+| --- | --- | --- | --- |
+| Rock & Mud | `crawler` | 4WD | 6.7 ft (snorkel) |
+| Stock SUV | `stock` | 4WD | 3.4 ft |
+| Group B hatch | `hatchB` | 4WD | about 1 ft |
+| Stock hatch | `hatch` | 4WD | 0.72 m |
+| Coupe | `coupe` | rear | 0.55 m |
+| Coupe GT | `coupeGT` | rear | 0.50 m |
+| Electric sedan | `ev` | 4WD, no engine | shuts down with water at 0.95 m |
+| Wedge | `wedge` | rear | 0.55 m |
+| Night Runner | `wedgeNR` | rear | 0.50 m |
+
+Each is the engine's own build, unchanged, drawn from its own baked play model (45,000 to 55,000 triangles). Pick one
+on the title (one at a time, the arrows step through them); the other eight stand in a row on the Paddock. MENU > THE
+OTHER VEHICLES: get in one where it stands, or (Free play) have it brought to you. Another vehicle is one row in
+`ML_FLEET` (`src/ml-truck.js`) and its baked file's name in `FLEET_BAKES` (`src/build.py`).
+
+**Drift mode** (on unless switched off: MENU > DRIFT MODE, or the apostrophe key; remembered). It is the engine's own
+drift helper, which every level the engine ships has switched off; the switch is set from outside, nothing of the
+physics is changed. What it does, from the engine's code:
+
+- It starts above 20 mph when you pull the handbrake with the steering turned, or are already sliding more than 13
+  degrees with the throttle well down and the steering turned.
+- While it holds (the DRIFT lamp on the HUD is lit) it aims the slide at 17 degrees with the steering straight, up to
+  34 with full steering into the turn: it turns the car toward that with a push of its own and works the throttle
+  (your pedal counts for between 10% and 100%). A car's own traction control is off while it holds.
+- It lets go when the slide is under 6 degrees or you steer hard the other way for a third of a second, under 13 mph,
+  or after half a second in the air.
+
+The handbrake: Space, a gamepad's bottom face button, E-BRAKE on a phone.
+
+**Plus** (each vehicle's own: PLUS on the title, PLUS in the MENU; remembered): the engine's Plus tune, 15% more power
+and a final drive 15% taller, on top of whatever tune and tyres it has. The electric sedan's motors are scaled 15% by
+this level (the engine's own Plus only made its gearing taller).
 
 ## Building and checking
 
